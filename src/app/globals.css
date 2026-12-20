@@ -1,0 +1,94 @@
+@import "tailwindcss";
+
+/* ত্রিভুজ design tokens. Semantic names so light/dark/admin share one system. */
+:root {
+  --canvas: #f8fafc;
+  --surface: #ffffff;
+  --surface-2: #f1f5f9;
+  --border: #e2e8f0;
+  --text: #1e293b;
+  --muted: #64748b;
+  --navy: #14213d;
+  --primary: #4f46e5;
+  --primary-ink: #ffffff;
+  --teal: #0f9d8a;
+  --amber: #f59e0b;
+  --danger: #dc2626;
+  --ring: #4f46e5;
+}
+
+:root[data-theme="dark"] {
+  --canvas: #0b1020;
+  --surface: #131a2e;
+  --surface-2: #1b2440;
+  --border: #2a3558;
+  --text: #e6e9f5;
+  --muted: #9aa5c4;
+  --navy: #e6e9f5;
+  --primary: #818cf8;
+  --primary-ink: #0b1020;
+  --teal: #2dd4bf;
+  --amber: #fbbf24;
+  --danger: #f87171;
+  --ring: #818cf8;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --canvas: #0b1020;
+    --surface: #131a2e;
+    --surface-2: #1b2440;
+    --border: #2a3558;
+    --text: #e6e9f5;
+    --muted: #9aa5c4;
+    --navy: #e6e9f5;
+    --primary: #818cf8;
+    --primary-ink: #0b1020;
+    --teal: #2dd4bf;
+    --amber: #fbbf24;
+    --danger: #f87171;
+    --ring: #818cf8;
+  }
+}
+
+@theme inline {
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-line: var(--border);
+  --color-ink: var(--text);
+  --color-muted: var(--muted);
+  --color-navy: var(--navy);
+  --color-brand: var(--primary);
+  --color-brand-ink: var(--primary-ink);
+  --color-teal: var(--teal);
+  --color-amber: var(--amber);
+  --color-danger: var(--danger);
+  --font-sans: "Noto Sans Bengali Variable", "Inter Variable", system-ui, sans-serif;
+  --radius-card: 16px;
+}
+
+html {
+  background: var(--canvas);
+  color: var(--text);
+  font-family: var(--font-sans);
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  min-height: 100dvh;
+  line-height: 1.7; /* Bengali glyphs need generous line height to avoid clipping */
+}
+
+:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
