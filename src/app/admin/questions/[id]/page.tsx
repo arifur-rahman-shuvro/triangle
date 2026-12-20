@@ -1,0 +1,91 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { requireRole, STAFF_ROLES } from "@/lib/auth/session";
+import { QuestionForm } from "@/components/admin/QuestionForm";
+import { Flash, btn, btnGhost } from "@/components/admin/Flash";
+import { loadQuestionChoices } from "@/lib/admin/questionData";
+import { transitionQuestion } from "@/lib/admin/actions";
+
+export const metadata = { title: "প্রশ্ন সম্পাদনা" };
+const STATUS: Record<string, string> = {
+  draft: "ড্রাফ্ট", editor_check: "এডিটর চেক", academic_review: "একাডেমিক রিভিউ", approved: "অনুমোদিত", published: "প্রকাশিত", archived: "আর্কাইভ",
+};
+const NEXT: Record<string, { to: string; label: string; primary?: boolean }[]> = {
+  draft: [{ to: "editor_check", label: "এডিটর চেকে পাঠান", primary: true }],
+  editor_check: [{ to: "academic_review", label: "একাডেমিক রিভিউয়ে পাঠান", primary: true }, { to: "draft", label: "ড্রাফ্টে ফেরত" }],
+  academic_review: [{ to: "approved", label: "অনুমোদন করুন", primary: true }, { to: "draft", label: "ড্রাফ্টে ফেরত" }],
+  approved: [{ to: "published", label: "প্রকাশ করুন", primary: true }, { to: "draft", label: "ড্রাফ্টে ফেরত" }],
+  published: [{ to: "archived", label: "আর্কাইভ করুন" }, { to: "draft", label: "ড্রাফ্টে ফেরত নিন" }],
+  archived: [{ to: "draft", label: "ড্রাফ্টে ফেরত নিন" }],
+};
+
+export default async function QuestionPage({ params, searchParams }: {
+  params: Promise<{ id: string }>; searchParams: Promise<{ error?: string; ok?: string }>;
+}) {
+  const { id } = await params; const sp = await searchParams;
+  const { supabase, user, roles } = await requireRole([...STAFF_ROLES]);
+  const { data, error } = await supabase.rpc("admin_get_question", { _id: id });
+  if (error || !data) notFound();
+  const q = data.question; const key = data.key;
+  const choices = await loadQuestionChoices(supabase);
+  const { data: similar } = await supabase.rpc("find_similar_questions", { _stem: q.stem_bn, _exclude: id, _threshold: 0.5 });
+  const canEdit = roles.some((r) => ["super_admin", "academic_admin", "question_editor"].includes(r));
+  const isAuthor = user.id === q.created_by || user.id === q.updated_by;
+  const reviews = (data.reviews ?? []) as { id: number; from_status: string | null; to_status: string; note: string | null; created_at: string }[];
+  return (
+    <main className="space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <Link href="/admin/questions" className="text-sm text-muted">← প্রশ্নব্যাংক</Link>
+          <h1 className="text-2xl font-bold">প্রশ্ন · {STATUS[q.status]} <span className="text-base font-normal text-muted">(সংস্করণ {q.version})</span></h1>
+        </div>
+      </div>
+      <Flash error={sp.error} ok={sp.ok} />
+
+      <section className="rounded-xl border border-line bg-surface p-4">
+        <h2 className="mb-2 font-semibold">কর্মপ্রবাহ</h2>
+        <p className="mb-3 text-sm text-muted">
+          ড্রাফ্ট → এডিটর চেক → একাডেমিক রিভিউ → অনুমোদিত → প্রকাশিত।
+          {isAuthor && " আপনি এই প্রশ্নের লেখক/সম্পাদক, তাই স্বাধীন রিভিউয়ের ধাপগুলো (চেক ও অনুমোদন) অন্য কাউকে করতে হবে।"}
+        </p>
+        <div className="flex flex-wrap gap-2">
+          {NEXT[q.status]?.map((n) => (
+            <form key={n.to} action={transitionQuestion} className="flex gap-2">
+              <input type="hidden" name="id" value={id} /><input type="hidden" name="to" value={n.to} />
+              <input name="note" placeholder="নোট (ঐচ্ছিক)" className="h-11 w-40 rounded-xl border border-line bg-surface px-3 text-sm" />
+              <button className={n.primary ? btn : btnGhost}>{n.label}</button>
+            </form>
+          ))}
+        </div>
+        {q.provenance === "ai_draft" && <p className="mt-3 text-sm text-danger">এটি এআই-সহায়তায় খসড়া। মানুষ পুনর্মূল্যায়ন করে উৎসের ধরন বদলানো ছাড়া এটি প্রকাশ করা যাবে না।</p>}
+      </section>
+
+      {!!similar?.length && (
+        <section className="rounded-xl border border-amber/50 p-4">
+          <h2 className="mb-2 font-semibold">সম্ভাব্য ডুপ্লিকেট</h2>
+          <ul className="space-y-1 text-sm">{similar.map((s: { id: string; stem_bn: string; similarity: number }) => (
+            <li key={s.id}><Link className="underline" href={`/admin/questions/${s.id}`}>{s.stem_bn.slice(0, 120)}</Link> <span className="text-muted">({Math.round(s.similarity * 100)}% মিল)</span></li>))}</ul>
+        </section>
+      )}
+
+      {canEdit ? (
+        <QuestionForm {...choices} initial={{
+          id, chapter_id: q.chapter_id, topic_id: q.topic_id, stem_bn: q.stem_bn, difficulty: q.difficulty, provenance: q.provenance,
+          source_board_id: q.source_board_id, source_year: q.source_year, source_note: q.source_note,
+          options: (data.options as { text_bn: string }[]).map((o) => o.text_bn), correct_label: key?.correct_label,
+          explanation_bn: key?.explanation_bn, rationales: key?.rationales ?? {},
+        }} />
+      ) : <p className="text-sm text-muted">আপনার ভূমিকায় এই প্রশ্ন সম্পাদনার অনুমতি নেই; শুধু রিভিউ কর্মপ্রবাহ দেখা যাবে।</p>}
+
+      <section>
+        <h2 className="mb-2 font-semibold">রিভিউ ইতিহাস</h2>
+        <ul className="space-y-1 text-sm text-muted">
+          {reviews.length ? reviews.map((r) => (
+            <li key={r.id}>{new Date(r.created_at).toLocaleString("bn-BD")} · {r.from_status ? STATUS[r.from_status] : "নতুন"} → {STATUS[r.to_status]}{r.note ? ` · ${r.note}` : ""}</li>
+          )) : <li>এখনো কোনো ধাপ পরিবর্তন হয়নি।</li>}
+        </ul>
+        <p className="mt-2 text-xs text-muted">মোট {data.versions}টি সংরক্ষিত সংস্করণ।</p>
+      </section>
+    </main>
+  );
+}

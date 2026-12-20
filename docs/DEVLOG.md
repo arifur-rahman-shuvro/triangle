@@ -29,3 +29,27 @@
 
 ### Next milestone
 M2: curriculum tables + versioning, question bank tables, admin curriculum manager and question editor, review workflow enforced in the database.
+
+## M2 Academic content infrastructure (partial) — 2026-12-21
+
+### Done
+- Migrations 004 (curriculum + syllabus versioning, immutable published versions, clone/publish RPCs) and 005 (question bank, separate answer-key table, review workflow RPCs, duplicate detection, audit triggers, app_settings) applied to `trivuz`; files in `supabase/migrations/`.
+- Admin UI: curriculum manager (versions, boards, subjects, papers, chapters, topics, verified flag, publish, clone), question list/search/filter, question editor with live student preview and KaTeX, per-option rationale, provenance rules, workflow buttons, review history, duplicate warnings, audit log viewer (super_admin).
+- Cloudflare Workers deployment prepared via OpenNext (see docs/DEPLOY.md).
+
+### Tests actually executed
+- `tsc --noEmit`, `eslint`, `next build`, `opennextjs-cloudflare build`, `wrangler deploy --dry-run`: pass.
+- DB workflow test in rolled-back transactions (17 checks): author cannot self-check/approve, plain editor cannot approve, reviewer approves+publishes, board/year only on exact board questions, students see nothing until the syllabus is published and never see answer keys, published syllabus is immutable, editing a live question resets it to draft, audit rows written, duplicate detection works on Bangla text. One check was a flaw in the test script itself, not the system.
+- RPC JSON shapes used by the UI verified in SQL.
+
+### NOT tested
+- The admin screens in a real browser (sandbox cannot reach Supabase/Cloudflare). Server actions are type-checked but unexecuted against the live project.
+- No Playwright/vitest suites yet.
+- Not deployed.
+
+### Not built yet in M2 (explicit)
+- CSV bulk import, image/media upload for questions, official-source file attachments, syllabus version comparison view, question-to-new-version remapping tool, learning-outcome editing UI, edu_groups management UI.
+- Student-facing curriculum browse (M3).
+
+### Decision needed
+- Independent review needs 3 people by default (`review.require_independent`). Solo operation: super_admin may switch it off via `set_app_setting` (audited); there is no UI toggle yet.
