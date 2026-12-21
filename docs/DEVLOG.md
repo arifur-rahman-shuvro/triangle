@@ -59,3 +59,9 @@ M2: curriculum tables + versioning, question bank tables, admin curriculum manag
 - Tests executed: vitest 7/7 on the parsing/validation rules (`tests/importSchema.test.ts`), tsc, eslint, next build.
 - NOT executed: the server action against the live project (name→id resolution, duplicate lookup, saving). Treat the first real import as a test: run "validate" first with 2-3 rows.
 - Not supported yet: images/media in import, topic auto-creation, updating existing questions by id.
+
+## M3 — Student practice (2026-12-21)
+Built: migration 006 (sessions, answers, bookmarks, reports, RPCs); /app/practice (start form from published syllabus, resume), session runner (server-checked answers, palette, bookmark, report), result page (sample-size guard: no % under 5 answers), dashboard from `my_activity` (real data only), /admin/reports inbox.
+Nav now shows only built pages (mock/progress/profile return in M4–M5).
+Executed: DB test in rolled-back transaction with simulated users — 22 checks pass (no key leak pre-answer, idempotent submit, invalid option / foreign question / other-student / post-completion rejected, direct table writes denied, duplicate open report blocked, staff-only report list, bookmarks private, wrong-mode, my_activity, syllabus_overview). tsc, eslint, vitest 7/7, next build, OpenNext build.
+NOT executed: UI in a real browser or against live data; no e2e tests. Per-topic/board/year practice filters exist in the RPC but not yet in the UI; question bank browse and reveal page not built.

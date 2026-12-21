@@ -1,0 +1,79 @@
+"use server";
+import { redirect } from "next/navigation";
+import { revalidatePath } from "next/cache";
+import { z } from "zod";
+import { requireStudent, requireRole } from "@/lib/auth/session";
+
+const uuid = z.string().uuid();
+const MSG: Record<string, string> = {
+  no_questions: "এই বিভাগে এখনো প্রকাশিত প্রশ্ন নেই। অন্য অধ্যায় বা মোড বেছে নিন।",
+  rate_limited: "আজকের রিপোর্টের সীমা শেষ। কাল আবার চেষ্টা করুন।",
+  already_reported: "এই প্রশ্নে আপনার একটি রিপোর্ট ইতিমধ্যে খোলা আছে।",
+};
+const friendly = (m: string) => MSG[m] ?? "কিছু একটা ঠিক হয়নি। আবার চেষ্টা করুন।";
+
+export async function startPractice(formData: FormData) {
+  const { supabase } = await requireStudent();
+  const scope = String(formData.get("scope") ?? "quick");
+  const count = z.coerce.number().int().min(1).max(50).catch(10).parse(formData.get("count"));
+  const feedback = formData.get("feedback") === "end" ? "end" : "instant";
+  let args: Record<string, unknown> = { _mode: "quick", _count: count, _feedback: feedback };
+  if (scope === "wrong" || scope === "bookmarks") args._mode = scope;
+  else if (scope.startsWith("chapter:")) {
+    const id = uuid.safeParse(scope.slice(8));
+    if (!id.success) redirect("/app/practice?error=" + encodeURIComponent("অধ্যায় সঠিক নয়"));
+    args = { ...args, _mode: "chapter", _chapter: id.data };
+  }
+  const { data, error } = await supabase.rpc("start_practice_session", args);
+  if (error || !data) redirect("/app/practice?error=" + encodeURIComponent(friendly(error?.message ?? "")));
+  redirect(`/app/practice/${data}`);
+}
+
+export async function submitAnswer(session: string, question: string, label: number, timeMs: number) {
+  const { supabase } = await requireStudent();
+  if (!uuid.safeParse(session).success || !uuid.safeParse(question).success) return { error: "invalid" as const };
+  const { data, error } = await supabase.rpc("submit_practice_answer", {
+    _session: session, _question: question, _label: label, _time_ms: Math.max(0, Math.min(Math.round(timeMs), 3_600_000)),
+  });
+  if (error) return { error: error.message };
+  return { data: data as { selected: number; correct?: boolean; correct_label?: number; explanation?: string | null; rationales?: Record<string, string> } };
+}
+
+export async function finishSession(session: string) {
+  const { supabase } = await requireStudent();
+  if (!uuid.safeParse(session).success) redirect("/app/practice");
+  const { error } = await supabase.rpc("complete_practice_session", { _id: session });
+  if (error) redirect("/app/practice?error=" + encodeURIComponent(friendly(error.message)));
+  revalidatePath("/app");
+  redirect(`/app/practice/${session}/result`);
+}
+
+export async function toggleBookmark(question: string, on: boolean) {
+  const { supabase, user } = await requireStudent();
+  if (!uuid.safeParse(question).success) return { error: "invalid" };
+  const r = on
+    ? await supabase.from("bookmarks").upsert({ user_id: user.id, question_id: question }, { onConflict: "user_id,question_id", ignoreDuplicates: true })
+    : await supabase.from("bookmarks").delete().eq("user_id", user.id).eq("question_id", question);
+  return r.error ? { error: r.error.message } : { ok: true };
+}
+
+const reportSchema = z.object({
+  question: uuid, reason: z.enum(["wrong_answer", "typo", "unclear", "out_of_syllabus", "other"]), note: z.string().trim().max(500).optional(),
+});
+export async function reportQuestion(input: unknown) {
+  const { supabase } = await requireStudent();
+  const p = reportSchema.safeParse(input);
+  if (!p.success) return { error: "তথ্য সঠিক নয়" };
+  const { error } = await supabase.rpc("report_question", { _question: p.data.question, _reason: p.data.reason, _note: p.data.note || null });
+  return error ? { error: friendly(error.message) } : { ok: true };
+}
+
+export async function resolveReport(formData: FormData) {
+  const { supabase } = await requireRole(["super_admin", "academic_admin", "question_editor", "reviewer", "support"]);
+  const id = uuid.safeParse(formData.get("id"));
+  const status = z.enum(["resolved", "dismissed"]).safeParse(formData.get("status"));
+  if (!id.success || !status.success) redirect("/admin/reports?error=" + encodeURIComponent("তথ্য সঠিক নয়"));
+  const note = String(formData.get("note") ?? "").slice(0, 500) || null;
+  const { error } = await supabase.rpc("resolve_report", { _id: id.data, _status: status.data, _note: note });
+  redirect("/admin/reports?" + (error ? "error=" + encodeURIComponent(error.message) : "ok=" + encodeURIComponent("হালনাগাদ হয়েছে")));
+}

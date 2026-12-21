@@ -8,6 +8,7 @@ const NAV: { href: string; label: string; roles: AppRole[] }[] = [
   { href: "/admin", label: "ড্যাশবোর্ড", roles: [...STAFF_ROLES] },
   { href: "/admin/curriculum", label: "কারিকুলাম", roles: ["super_admin", "academic_admin"] },
   { href: "/admin/questions", label: "প্রশ্নব্যাংক", roles: ["super_admin", "academic_admin", "question_editor", "reviewer"] },
+  { href: "/admin/reports", label: "রিপোর্ট", roles: ["super_admin", "academic_admin", "question_editor", "reviewer", "support"] },
   { href: "/admin/audit", label: "অডিট লগ", roles: ["super_admin"] },
 ];
 
