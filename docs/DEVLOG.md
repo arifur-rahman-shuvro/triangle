@@ -53,3 +53,9 @@ M2: curriculum tables + versioning, question bank tables, admin curriculum manag
 
 ### Decision needed
 - Independent review needs 3 people by default (`review.require_independent`). Solo operation: super_admin may switch it off via `set_app_setting` (audited); there is no UI toggle yet.
+
+### JSON bulk import (added after M2) — 2026-12-21
+- `/admin/questions/import`: paste or upload JSON (`[...]` or `{"questions":[...]}`, max 200 rows). Two steps: validate (saves nothing) then import. Rows are validated independently; chapters/topics/boards are resolved by name inside the chosen syllabus version; in-file and existing-bank duplicates (>=90% similar) are skipped unless allowed; everything goes through `save_question`, so imported questions are always drafts and all DB rules (provenance, options, key) still apply.
+- Tests executed: vitest 7/7 on the parsing/validation rules (`tests/importSchema.test.ts`), tsc, eslint, next build.
+- NOT executed: the server action against the live project (name→id resolution, duplicate lookup, saving). Treat the first real import as a test: run "validate" first with 2-3 rows.
+- Not supported yet: images/media in import, topic auto-creation, updating existing questions by id.

@@ -29,7 +29,12 @@ export default async function QuestionsPage({ searchParams }: {
     <main className="space-y-5">
       <div className="flex items-center justify-between">
         <h1 className="text-2xl font-bold">প্রশ্নব্যাংক</h1>
-        {canWrite && <Link href="/admin/questions/new" className={`${btn} flex items-center`}>নতুন প্রশ্ন</Link>}
+        {canWrite && (
+          <span className="flex gap-2">
+            <Link href="/admin/questions/import" className={`${btnGhost} flex items-center`}>JSON ইম্পোর্ট</Link>
+            <Link href="/admin/questions/new" className={`${btn} flex items-center`}>নতুন প্রশ্ন</Link>
+          </span>
+        )}
       </div>
       <Flash error={sp.error ?? error?.message} ok={sp.ok} />
       <form className="flex flex-wrap gap-2">
