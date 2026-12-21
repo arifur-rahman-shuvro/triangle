@@ -1,9 +1,14 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "trivuz",
+  // Must match the Worker name created by Workers Builds in the dashboard ("triangle"),
+  // otherwise CI overrides it and opens a mismatch PR. Rename both together if you ever change it.
+  "name": "triangle",
   "main": ".open-next/worker.js",
   "compatibility_date": "2026-12-17",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
   "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
+  "workers_dev": true,
+  // Per-version preview URLs would expose non-production builds on the public internet; keep them off.
+  "preview_urls": false,
   "observability": { "enabled": true }
 }

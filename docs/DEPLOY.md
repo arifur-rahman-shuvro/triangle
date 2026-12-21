@@ -7,7 +7,7 @@ NOT verified: a real deployment and the running site (the sandbox has no Cloudfl
 
 ## Option A — Workers Builds from GitHub (recommended, no local tooling)
 1. Cloudflare dashboard → Workers & Pages → Create → **Import a repository** → connect GitHub → `arifur-rahman-shuvro/triangle`, branch `main`.
-2. Worker name: `trivuz` (must match `wrangler.jsonc`).
+2. Worker name: `triangle` (must match `name` in `wrangler.jsonc`; the first successful deploy created it).
 3. Build command: `npx opennextjs-cloudflare build`
    Deploy command: `npx wrangler deploy`
    (Workers Builds runs `npm clean-install` itself first. Do NOT add `--legacy-peer-deps`: the dependency tree is consistent and verified with a clean install.)
