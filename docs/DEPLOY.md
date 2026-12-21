@@ -8,8 +8,9 @@ NOT verified: a real deployment and the running site (the sandbox has no Cloudfl
 ## Option A — Workers Builds from GitHub (recommended, no local tooling)
 1. Cloudflare dashboard → Workers & Pages → Create → **Import a repository** → connect GitHub → `arifur-rahman-shuvro/triangle`, branch `main`.
 2. Worker name: `trivuz` (must match `wrangler.jsonc`).
-3. Build command: `npm ci --legacy-peer-deps && npx opennextjs-cloudflare build`
+3. Build command: `npx opennextjs-cloudflare build`
    Deploy command: `npx wrangler deploy`
+   (Workers Builds runs `npm clean-install` itself first. Do NOT add `--legacy-peer-deps`: the dependency tree is consistent and verified with a clean install.)
 4. **Build variables** (not just runtime — `NEXT_PUBLIC_*` values are baked in at build time):
    - `NEXT_PUBLIC_SUPABASE_URL` = `https://aafbksupyahqxhxeitfn.supabase.co`
    - `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` = the `sb_publishable_…` key (public by design; safe in the browser, protected by RLS)
@@ -19,7 +20,7 @@ NOT verified: a real deployment and the running site (the sandbox has no Cloudfl
 ```
 git clone https://github.com/arifur-rahman-shuvro/triangle && cd triangle
 cp .env.example .env.local   # fill the two NEXT_PUBLIC_ values
-npm ci --legacy-peer-deps
+npm ci
 npx wrangler login
 npm run deploy
 ```
