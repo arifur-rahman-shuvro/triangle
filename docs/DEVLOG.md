@@ -65,3 +65,9 @@ Built: migration 006 (sessions, answers, bookmarks, reports, RPCs); /app/practic
 Nav now shows only built pages (mock/progress/profile return in M4–M5).
 Executed: DB test in rolled-back transaction with simulated users — 22 checks pass (no key leak pre-answer, idempotent submit, invalid option / foreign question / other-student / post-completion rejected, direct table writes denied, duplicate open report blocked, staff-only report list, bookmarks private, wrong-mode, my_activity, syllabus_overview). tsc, eslint, vitest 7/7, next build, OpenNext build.
 NOT executed: UI in a real browser or against live data; no e2e tests. Per-topic/board/year practice filters exist in the RPC but not yet in the UI; question bank browse and reveal page not built.
+
+## M4 — Mock exams (2026-12-22)
+Built: migration 007 (blueprints, chapter rules, attempts, answers, server clock, server scoring, negative marking per blueprint, default 0) and 008 (deadline closing now persists: 007 raised after finalizing, which rolled it back; overdue attempts now show in history); /app/mock (list, history), timed runner (palette, mark for later, autosave with retry, unsaved-answer warning, auto-submit), result review; /admin/exams (draft, publish, archive).
+Executed: rolled-back DB tests with simulated users — 007: 19 checks (RBAC, publish blocked on too few questions, published immutable, no key leak, autosave, ownership, direct writes denied, scoring, deadline); 008: 5 checks. Security advisor re-run. tsc, eslint, vitest, next build, OpenNext build.
+NOT executed: UI in a real browser or against live data; timer/autosave behaviour in a browser; no e2e tests.
+Known limits: published blueprint is archived and re-created to change it; offline exam mode intentionally not supported.

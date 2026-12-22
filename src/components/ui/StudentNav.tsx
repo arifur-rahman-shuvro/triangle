@@ -1,11 +1,12 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { BookOpen, Home } from "lucide-react";
+import { BookOpen, Home, Timer } from "lucide-react";
 
 const items = [
   { href: "/app", label: "হোম", icon: Home },
   { href: "/app/practice", label: "অনুশীলন", icon: BookOpen },
+  { href: "/app/mock", label: "মক টেস্ট", icon: Timer },
 ];
 
 export function StudentNav() {

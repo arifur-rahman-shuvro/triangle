@@ -18,7 +18,8 @@ Environment: GitHub `arifur-rahman-shuvro/triangle` (was empty at start) · Supa
 - ROADMAP, repository audit, ADR, product ideas (10+ with value/effort/risk), risk register.
 - Exit: documents committed; blockers listed.
 
-### M1 — Foundation  ⬜
+### M1 — Foundation  🟨
+_Built. Login/register pages checked live; full signup flow not verified by Claude._
 - Next.js scaffold, design tokens (Indigo/Navy/Teal/Amber), Noto Sans Bengali, light/dark/system theme, reduced motion.
 - ত্রিভুজ logo (SVG mark + lockup, favicon, app icons), PWA manifest.
 - DB migration 001: profiles, roles, permissions, audit_log, helper functions, RLS.
@@ -26,19 +27,22 @@ Environment: GitHub `arifur-rahman-shuvro/triangle` (was empty at start) · Supa
 - Student shell (bottom nav / sidebar) and Admin shell; route guards.
 - Exit: register → login → onboarding (SSC/HSC, class, group, board, year) works against `trivuz`; non-admin blocked from `/admin` by direct calls (tested).
 
-### M2 — Curriculum & content infrastructure  ⬜
+### M2 — Curriculum & content infrastructure  🟨
+_Core built (JSON import instead of CSV). Remaining: image upload, source files, version compare, question remapping, learning outcomes and groups UI._
 - Migration 002: tracks, boards, groups, subjects, papers, syllabus_versions, chapters, topics, learning_outcomes, source documents.
 - Migration 003: questions, versions, options, explanations, sources, tags, mappings, reports, review tasks.
 - Admin: curriculum manager (versioned, publish/supersede), question editor (options, key, explanations, provenance, KaTeX formulas, images via Storage), CSV import with validation and preview.
 - Review workflow DRAFT → EDITOR_CHECK → ACADEMIC_REVIEW → APPROVED → PUBLISHED enforced in the database (no self-approval of key changes; AI items stay draft).
 - Exit: an admin creates a question, a different reviewer approves, it publishes, a student sees it with the correct provenance label.
 
-### M3 — Practice & question bank  ⬜
+### M3 — Practice & question bank  🟨
+_Practice built and DB-tested. Remaining: question bank browse/search, topic/board/year filters in UI, browser verification._
 - Student question bank browse/filter/search (Bangla + English), provenance badges, out-of-syllabus warnings.
 - Practice engine (quick, chapter, topic, board, custom), instant/end feedback, bookmarks, reports, session history, wrong-answer tracking.
 - Exit: full practice flow on real DB rows; answers survive refresh.
 
-### M4 — Mock exam engine  ⬜
+### M4 — Mock exam engine  🟨
+_Core built and DB-tested. Remaining: scheduling, admin preview, result adjustments/re-evaluation, browser verification._
 - Migration: exam_blueprints (versioned), mock_tests, attempts with blueprint snapshot, responses, results, result_adjustments.
 - Server timer, autosave, palette, mark-for-review, auto-submit at deadline, idempotent submit, server scoring, review rules, re-evaluation records.
 - Admin exam manager: blueprints, scheduling, pool-sufficiency warnings, preview.
