@@ -24,7 +24,17 @@ export async function startPractice(formData: FormData) {
     const id = uuid.safeParse(scope.slice(8));
     if (!id.success) redirect("/app/practice?error=" + encodeURIComponent("অধ্যায় সঠিক নয়"));
     args = { ...args, _mode: "chapter", _chapter: id.data };
+  } else if (scope.startsWith("topic:")) {
+    const id = uuid.safeParse(scope.slice(6));
+    if (!id.success) redirect("/app/practice?error=" + encodeURIComponent("টপিক সঠিক নয়"));
+    args = { ...args, _mode: "topic", _topic: id.data };
   }
+  const difficulty = Number(formData.get("difficulty"));
+  if ([1, 2, 3].includes(difficulty)) args._difficulty = difficulty;
+  const board = uuid.safeParse(formData.get("board"));
+  if (board.success) args._board = board.data;
+  const year = Number(formData.get("year"));
+  if (Number.isInteger(year) && year > 1990 && year < 2100) args._year = year;
   const { data, error } = await supabase.rpc("start_practice_session", args);
   if (error || !data) redirect("/app/practice?error=" + encodeURIComponent(friendly(error?.message ?? "")));
   redirect(`/app/practice/${data}`);
@@ -35,6 +45,14 @@ export async function startRevision() {
   const { data, error } = await supabase.rpc("start_revision", { _count: 20 });
   if (error || !data) redirect("/app/progress?error=" + encodeURIComponent(friendly(error?.message ?? "")));
   redirect(`/app/practice/${data}`);
+}
+
+export async function revealQuestion(question: string, label: number) {
+  const { supabase } = await requireStudent();
+  if (!uuid.safeParse(question).success) return { error: "তথ্য সঠিক নয়" };
+  const { data, error } = await supabase.rpc("reveal_question", { _id: question, _label: label });
+  if (error) return { error: friendly(error.message) };
+  return { data: data as { correct_label: number; explanation: string | null; rationales: Record<string, string> | null } };
 }
 
 export async function submitAnswer(session: string, question: string, label: number, timeMs: number) {

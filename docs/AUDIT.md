@@ -7,9 +7,7 @@ The blueprint PDF was first read on 2026-12-22, after M1–M6 were built from th
 Auth, onboarding, RBAC, versioned syllabus, MCQ CMS with review workflow and JSON import, chapter/quick practice, explanations, bookmark, report queue, timed mock with autosave and idempotent server scoring, revision, progress, XP/badges/daily challenge/opt-in leaderboard, offline packs and sync, audit log.
 
 ## Not built (blueprint items)
-- Question bank browse/search; topic, board, year and difficulty filters in the UI (the practice function supports most of them)
-- Board-question detail page; image/diagram upload; source document attachments
-- Subject → chapter → topic drill-down (practice starts from a chapter list)
+- Source document attachments; images on options or explanations (stem images only); image zoom; spelling-variation search
 - Custom test builder; scheduled exams; delayed result release; answer-key change re-evaluation
 - Theme/text-size/notification settings; active sessions; account deletion request
 - Privacy notice, terms, support contact (release gate; needs owner's wording)

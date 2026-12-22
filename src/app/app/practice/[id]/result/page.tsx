@@ -2,11 +2,12 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { requireStudent } from "@/lib/auth/session";
 import { RichText } from "@/components/RichText";
+import { QuestionImage } from "@/components/QuestionImage";
 
 const EXAM_BUSY = "/app/mock?error=" + encodeURIComponent("পরীক্ষা চলাকালে অনুশীলন বা আগের উত্তর দেখা যায় না। আগে পরীক্ষাটি শেষ করুন।");
 export const metadata = { title: "সেশনের ফলাফল" };
 const LABEL = ["", "ক", "খ", "গ", "ঘ", "ঙ", "চ"];
-type Item = { question_id: string; stem_bn: string; options: { label: number; text_bn: string }[]; selected: number | null; is_correct: boolean | null; correct_label: number; explanation: string | null; rationales: Record<string, string> };
+type Item = { question_id: string; stem_bn: string; stem_image_path?: string | null; options: { label: number; text_bn: string }[]; selected: number | null; is_correct: boolean | null; correct_label: number; explanation: string | null; rationales: Record<string, string> };
 type Result = { total: number; answered: number; correct: number; skipped?: number; accuracy?: number | null; items: Item[] };
 const MIN_SAMPLE = 5;
 
@@ -43,6 +44,7 @@ export default async function ResultPage({ params }: { params: Promise<{ id: str
         {r.items.map((it, n) => (
           <article key={it.question_id} className="rounded-[var(--radius-card)] border border-line bg-surface p-4 text-sm">
             <p className="font-medium">{n + 1}. <RichText text={it.stem_bn} /></p>
+            <QuestionImage path={it.stem_image_path} />
             <p className="mt-2">
               আপনার উত্তর: <b>{it.selected ? LABEL[it.selected] : "দেননি"}</b> · সঠিক: <b>{LABEL[it.correct_label]}</b>{" "}
               <span className={it.is_correct ? "text-teal" : "text-danger"}>{it.is_correct ? "✔" : it.selected ? "✘" : "—"}</span>

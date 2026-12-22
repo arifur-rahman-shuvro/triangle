@@ -4,7 +4,7 @@
 |---|---|---|---|
 | Auth & profile | /login, /register, /forgot-password, /update-password, /app/profile | src/lib/auth | 001–003 |
 | Curriculum | /admin/curriculum | src/lib/admin/actions.ts | 004 |
-| Question bank & review | /admin/questions | src/lib/admin | 005 |
+| Question bank & review | /admin/questions, /app/bank | src/lib/admin, src/lib/student/bank.ts | 005, 012 |
 | Practice & reports | /app/practice, /admin/reports | src/lib/student/actions.ts | 006 |
 | Mock exams | /app/mock, /admin/exams | src/lib/exam | 007–008 |
 | Progress & revision | /app/progress | src/lib/student/mastery.ts | 009 |

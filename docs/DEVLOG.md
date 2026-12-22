@@ -91,3 +91,9 @@ Built: migration 011; admin dashboard/students/team/AI pages; suspension enforce
 Data change: owner's account granted super_admin at their request.
 Executed: rolled-back DB test (14 checks); security advisor (intentional definer warnings, leaked-password protection off; no anon-executable definer functions); tsc, eslint, vitest 10/10, Playwright 14/14 (axe on public pages, light and dark), next build, OpenNext build, wrangler dry-run, clean npm ci.
 NOT executed: signed-in screens in automation; password-reset email end to end.
+
+## Question bank, filters, images (2026-12-22)
+Built: migration 012 (question-images bucket: 1 MB, PNG/JPG/WebP, upload-only for editor roles; browse_questions, bank_filters); /app/bank with search and filters; question detail with reveal; topic/difficulty/board/year practice filters; image upload and display.
+Fixed: reviewers without edit rights could not see the question they were approving.
+Limits: images are public by URL (random names); replaced or unused uploads are not cleaned up; image questions are left out of offline packs; bank answers are not counted in progress.
+Executed: rolled-back DB test (13 checks); tsc, eslint, vitest, Playwright, next build, OpenNext build. NOT executed: a real file upload through Storage; signed-in screens in a browser.

@@ -1,6 +1,9 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireRole, STAFF_ROLES } from "@/lib/auth/session";
+import { RichText } from "@/components/RichText";
+import { QuestionImage } from "@/components/QuestionImage";
+import { PROVENANCE_LABEL } from "@/lib/student/bank";
 import { QuestionForm } from "@/components/admin/QuestionForm";
 import { Flash, btn, btnGhost } from "@/components/admin/Flash";
 import { loadQuestionChoices } from "@/lib/admin/questionData";
@@ -70,12 +73,23 @@ export default async function QuestionPage({ params, searchParams }: {
 
       {canEdit ? (
         <QuestionForm {...choices} initial={{
-          id, chapter_id: q.chapter_id, topic_id: q.topic_id, stem_bn: q.stem_bn, difficulty: q.difficulty, provenance: q.provenance,
+          id, chapter_id: q.chapter_id, topic_id: q.topic_id, stem_bn: q.stem_bn, stem_image_path: q.stem_image_path, difficulty: q.difficulty, provenance: q.provenance,
           source_board_id: q.source_board_id, source_year: q.source_year, source_note: q.source_note,
           options: (data.options as { text_bn: string }[]).map((o) => o.text_bn), correct_label: key?.correct_label,
           explanation_bn: key?.explanation_bn, rationales: key?.rationales ?? {},
         }} />
-      ) : <p className="text-sm text-muted">আপনার ভূমিকায় এই প্রশ্ন সম্পাদনার অনুমতি নেই; শুধু রিভিউ কর্মপ্রবাহ দেখা যাবে।</p>}
+      ) : (
+        <section className="rounded-xl border border-line bg-surface p-4 text-sm">
+          <p className="mb-3 text-muted">আপনার ভূমিকায় সম্পাদনার অনুমতি নেই। অনুমোদনের আগে নিচের প্রশ্ন, উত্তর ও ব্যাখ্যা যাচাই করুন।</p>
+          <p className="font-medium"><RichText text={q.stem_bn} /></p>
+          <QuestionImage path={q.stem_image_path} />
+          <ol className="mt-2 space-y-1">{(data.options as { label: number; text_bn: string }[]).map((o) => (
+            <li key={o.label} className={o.label === key?.correct_label ? "font-semibold text-teal" : ""}>{o.label}. <RichText text={o.text_bn} />{o.label === key?.correct_label && " ✔ সঠিক"}
+              {key?.rationales?.[String(o.label)] && <span className="block text-xs font-normal text-muted"><RichText text={key.rationales[String(o.label)]} /></span>}</li>))}</ol>
+          {key?.explanation_bn && <p className="mt-2">ব্যাখ্যা: <RichText text={key.explanation_bn} /></p>}
+          <p className="mt-2 text-muted">উৎসের ধরন: {PROVENANCE_LABEL[q.provenance]}{q.source_year ? ` · ${choices.boards.find((x) => x.id === q.source_board_id)?.name ?? ""} ${q.source_year}` : ""}{q.source_note ? ` · ${q.source_note}` : ""}</p>
+        </section>
+      )}
 
       <section>
         <h2 className="mb-2 font-semibold">রিভিউ ইতিহাস</h2>

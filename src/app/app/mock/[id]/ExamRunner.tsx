@@ -1,9 +1,10 @@
 "use client";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { RichText } from "@/components/RichText";
+import { QuestionImage } from "@/components/QuestionImage";
 import { saveExamAnswer, submitExam } from "@/lib/exam/actions";
 
-type Q = { id: string; stem_bn: string; options: { label: number; text_bn: string }[]; correct_label?: number; explanation?: string | null };
+type Q = { id: string; stem_bn: string; stem_image_path?: string | null; options: { label: number; text_bn: string }[]; correct_label?: number; explanation?: string | null };
 export type ExamData = {
   attempt: { id: string; status: string; title: string; total: number; seconds_left: number; negative_fraction: number; marks_per_question: number; score: number; max_score: number; correct: number; wrong: number; skipped: number };
   questions: Q[]; answers: Record<string, { selected: number | null; marked: boolean }>;
@@ -73,6 +74,7 @@ export function ExamRunner({ id, data }: { id: string; data: ExamData }) {
       </nav>
       <section className="rounded-[var(--radius-card)] border border-line bg-surface p-4">
         <h1 className="text-lg font-semibold leading-relaxed"><RichText text={q.stem_bn} /></h1>
+        <QuestionImage path={q.stem_image_path} />
         <ul className="mt-4 space-y-2" role="radiogroup" aria-label="বিকল্প">
           {q.options.map((o) => (
             <li key={o.label}>

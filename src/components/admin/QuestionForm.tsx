@@ -3,13 +3,14 @@ import { useState } from "react";
 import { saveQuestion } from "@/lib/admin/actions";
 import { input, btn } from "./Flash";
 import { RichText } from "@/components/RichText";
+import { ImageField } from "./ImageField";
 
 type Chapter = { id: string; label: string };
 type Topic = { id: string; chapter_id: string; name: string };
 type Board = { id: string; name: string };
 export type QuestionInitial = {
   id?: string; chapter_id?: string; topic_id?: string | null; stem_bn?: string; difficulty?: number | null;
-  provenance?: string; source_board_id?: string | null; source_year?: number | null; source_note?: string | null;
+  stem_image_path?: string | null; provenance?: string; source_board_id?: string | null; source_year?: number | null; source_note?: string | null;
   options?: string[]; correct_label?: number; explanation_bn?: string | null; rationales?: Record<string, string>;
 };
 
@@ -47,6 +48,8 @@ export function QuestionForm({ chapters, topics, boards, initial = {} }: {
         <label className="block"><span className="mb-1 block text-sm font-medium">প্রশ্ন (গণিত/রসায়ন: $x^2$, $H_2O$)</span>
           <textarea name="stem_bn" value={stem} onChange={(e) => setStem(e.target.value)} rows={4} required
             className="w-full rounded-xl border border-line bg-surface p-3 text-sm" /></label>
+
+        <ImageField initial={initial.stem_image_path} />
 
         <fieldset className="space-y-2"><legend className="mb-1 text-sm font-medium">অপশন (সঠিকটি বেছে নিন)</legend>
           {opts.map((o, i) => (

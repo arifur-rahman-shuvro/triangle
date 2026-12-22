@@ -2,6 +2,7 @@ import { notFound, redirect } from "next/navigation";
 import Link from "next/link";
 import { requireStudent } from "@/lib/auth/session";
 import { RichText } from "@/components/RichText";
+import { QuestionImage } from "@/components/QuestionImage";
 import { ExamRunner, type ExamData } from "./ExamRunner";
 
 const EXAM_BUSY = "/app/mock?error=" + encodeURIComponent("পরীক্ষা চলাকালে অনুশীলন বা আগের উত্তর দেখা যায় না। আগে পরীক্ষাটি শেষ করুন।");
@@ -36,6 +37,7 @@ export default async function ExamPage({ params }: { params: Promise<{ id: strin
           return (
             <article key={q.id} className="rounded-[var(--radius-card)] border border-line bg-surface p-4 text-sm">
               <p className="font-medium">{n + 1}. <RichText text={q.stem_bn} /></p>
+              <QuestionImage path={q.stem_image_path} />
               <p className="mt-2">আপনার উত্তর: <b>{sel ? LABEL[sel] : "দেননি"}</b> · সঠিক: <b>{LABEL[q.correct_label ?? 0]}</b>{" "}
                 <span className={sel === q.correct_label ? "text-teal" : "text-danger"}>{sel === q.correct_label ? "✔" : sel ? "✘" : "—"}</span></p>
               {q.explanation && <p className="mt-1 text-muted"><RichText text={q.explanation} /></p>}

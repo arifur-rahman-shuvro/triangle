@@ -2,9 +2,10 @@
 import { useRef, useState, useTransition } from "react";
 import { Bookmark, Flag } from "lucide-react";
 import { RichText } from "@/components/RichText";
+import { QuestionImage } from "@/components/QuestionImage";
 import { submitAnswer, finishSession, toggleBookmark, reportQuestion } from "@/lib/student/actions";
 
-type Q = { id: string; stem_bn: string; options: { label: number; text_bn: string }[]; provenance: string; board: string | null; year: number | null; bookmarked: boolean };
+type Q = { id: string; stem_bn: string; stem_image_path?: string | null; options: { label: number; text_bn: string }[]; provenance: string; board: string | null; year: number | null; bookmarked: boolean };
 type Ans = { selected: number; correct?: boolean; correct_label?: number; explanation?: string | null; rationales?: Record<string, string> };
 export type RunnerData = { session: { id: string; status: string; feedback: "instant" | "end"; total: number }; questions: Q[]; answers: Record<string, Ans> };
 
@@ -64,6 +65,7 @@ export function Runner({ id, data }: { id: string; data: RunnerData }) {
       <section className="rounded-[var(--radius-card)] border border-line bg-surface p-4">
         <p className="mb-2 text-xs text-muted">{PROV[q.provenance]}{q.provenance === "board_exact" && q.board ? ` · ${q.board} ${q.year}` : ""}</p>
         <h1 className="text-lg font-semibold leading-relaxed"><RichText text={q.stem_bn} /></h1>
+        <QuestionImage path={q.stem_image_path} />
         <ul className="mt-4 space-y-2" role="radiogroup" aria-label="বিকল্প">
           {q.options.map((o) => {
             const chosen = a?.selected === o.label;

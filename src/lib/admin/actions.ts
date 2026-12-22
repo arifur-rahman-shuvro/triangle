@@ -112,6 +112,7 @@ const questionSchema = z.object({
   topic_id: z.string().optional(),
   stem_bn: z.string().trim().min(3, "প্রশ্ন লিখুন").max(4000),
   difficulty: z.string().optional(),
+  stem_image_path: z.string().regex(/^([0-9a-f-]{36}\.(png|jpg|webp))?$/).optional(),
   provenance: z.enum(["board_exact", "board_style", "admin_curated", "adapted", "ai_draft"]),
   source_board_id: z.string().optional(),
   source_year: z.string().optional(),
