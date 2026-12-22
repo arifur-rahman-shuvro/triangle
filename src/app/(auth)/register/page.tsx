@@ -20,6 +20,7 @@ export default function RegisterPage() {
       <p className="mt-5 text-sm text-muted">
         আগে থেকেই আছে? <Link className="font-medium text-brand underline" href="/login">লগইন</Link>
       </p>
+      <p className="mt-3 text-xs text-muted">অ্যাকাউন্ট খুললে আপনি <Link className="underline" href="/terms">ব্যবহারের শর্ত</Link> ও <Link className="underline" href="/privacy">গোপনীয়তা নীতি</Link> মেনে নিচ্ছেন।</p>
     </>
   );
 }

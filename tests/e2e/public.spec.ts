@@ -1,7 +1,7 @@
 import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 
-for (const path of ["/", "/login", "/register", "/forgot-password", "/offline-practice"]) {
+for (const path of ["/", "/login", "/register", "/forgot-password", "/offline-practice", "/privacy", "/terms"]) {
   for (const scheme of ["light", "dark"] as const) {
     test(`${path} (${scheme}): renders, no horizontal scroll, no WCAG A/AA violations`, async ({ page }) => {
       await page.emulateMedia({ colorScheme: scheme, reducedMotion: "reduce" });
@@ -18,7 +18,7 @@ for (const path of ["/", "/login", "/register", "/forgot-password", "/offline-pr
 }
 
 test("signed-out visitors cannot open student or admin pages", async ({ page }) => {
-  for (const path of ["/app", "/app/practice", "/app/mock", "/app/bank", "/app/progress", "/app/profile", "/update-password", "/admin", "/admin/team", "/admin/students"]) {
+  for (const path of ["/app", "/app/practice", "/app/mock", "/app/bank", "/app/progress", "/app/profile", "/update-password", "/admin", "/admin/team", "/admin/students", "/admin/system", "/admin/export"]) {
     await page.goto(path);
     await expect(page).toHaveURL(/\/login/);
   }

@@ -1,4 +1,5 @@
 import { requireRole } from "@/lib/auth/session";
+import { deleteAccount } from "@/lib/system/actions";
 import { setStudentStatus } from "@/lib/admin/people";
 import { Flash, input, btnGhost } from "@/components/admin/Flash";
 import Link from "next/link";
@@ -15,12 +16,26 @@ export default async function Students({ searchParams }: { searchParams: Promise
   const { data, error } = await supabase.rpc("admin_list_students", { _search: sp.q ?? null, _limit: PAGE, _offset: (page - 1) * PAGE });
   const items = ((data as { items?: S[] })?.items ?? []);
   const total = (data as { total?: number })?.total ?? 0;
+  const { data: del } = roles.includes("super_admin") ? await supabase.rpc("admin_list_deletions") : { data: null };
+  const deletions = (del ?? []) as { user_id: string; name: string; email: string; requested_at: string; ready: boolean }[];
   const canModerate = roles.includes("super_admin") || roles.includes("support");
   const link = (p: number) => `/admin/students?page=${p}${sp.q ? `&q=${encodeURIComponent(sp.q)}` : ""}`;
   return (
     <main className="space-y-4">
       <h1 className="text-2xl font-bold">শিক্ষার্থী ({total})</h1>
       <Flash error={sp.error ?? error?.message} ok={sp.ok} />
+      {deletions.length > 0 && (
+        <section className="space-y-2 rounded-[var(--radius-card)] border border-danger/50 p-4 text-sm">
+          <h2 className="font-semibold">অ্যাকাউন্ট মোছার অনুরোধ</h2>
+          {deletions.map((d) => (
+            <form key={d.user_id} action={deleteAccount} className="flex flex-wrap items-center gap-3">
+              <input type="hidden" name="id" value={d.user_id} />
+              <span>{d.name} · {d.email} · {day(d.requested_at)}</span>
+              {d.ready ? <><label className="flex items-center gap-1"><input type="checkbox" name="confirm" value="yes" /> ফেরানো যাবে না, বুঝেছি</label><button className={btnGhost}>স্থায়ীভাবে মুছুন</button></>
+                : <span className="text-muted">৭ দিন পূর্ণ হয়নি</span>}
+            </form>))}
+        </section>
+      )}
       <form className="flex gap-2"><input name="q" defaultValue={sp.q} placeholder="নাম, অথবা পূর্ণ ইমেইল" aria-label="খুঁজুন" className={`${input} max-w-sm`} /><button className={btnGhost}>খুঁজুন</button></form>
       {items.length === 0 && <p className="text-sm text-muted">কোনো শিক্ষার্থী পাওয়া যায়নি।</p>}
       {items.map((s) => (
