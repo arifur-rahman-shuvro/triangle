@@ -14,7 +14,8 @@ Environment: GitHub `arifur-rahman-shuvro/triangle` (was empty at start) · Supa
 
 ## Milestones
 
-### M0 — Plan & audit  🟨
+### M0 — Plan & audit  ✅
+_Documents written; see AUDIT.md for gaps._
 - ROADMAP, repository audit, ADR, product ideas (10+ with value/effort/risk), risk register.
 - Exit: documents committed; blockers listed.
 
@@ -60,7 +61,8 @@ _Built: derived XP, badges, daily challenge, opt-in pseudonymous leaderboard, an
 - Service worker, offline syllabus + downloaded packs (IndexedDB), local response queue, sync status, conflict policy. Offline practice is never presented as an official timed exam.
 - Notifications + announcements (in-app).
 
-### M7 — Admin completion & hardening  ⬜
+### M7 — Admin completion & hardening  🟨
+_Built: dashboard, students, roles, review toggle, AI registry (off), suspension enforced, security headers, public-page e2e + accessibility, password reset, profile. Remaining: items in AUDIT.md._
 - Dashboard (real counts only), student management (privacy-aware), reports/moderation inbox, roles & permissions UI, audit log viewer, AI control centre (switches, budgets, prompt versions — inactive).
 - Security pass: RLS tests, IDOR checks, rate limiting, upload validation, Supabase advisors clean.
 - Accessibility + performance pass; Playwright e2e for critical flows; README/admin guide/content guide.

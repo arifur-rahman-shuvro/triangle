@@ -85,3 +85,9 @@ Trade-off for owner review: offline packs contain answer keys, so a pack downloa
 Executed: rolled-back DB test (14 checks); Playwright on a local production build: SW takes control, server stopped + offline, offline page served, pack practice, answer queued, Bangla and KaTeX render. tsc, eslint, vitest, next build, OpenNext build.
 NOT executed: download and sync against the live project, behaviour on the deployed Cloudflare site, install prompt on a phone.
 Performance note: weekly_leaderboard computes XP per opted-in user; fine for small cohorts, needs a materialised table before large scale.
+
+## M7 — Admin completion and hardening (2026-12-22)
+Built: migration 011; admin dashboard/students/team/AI pages; suspension enforced inside student RPCs; security headers; forgot/update password; profile page; admin link for staff; docs.
+Data change: owner's account granted super_admin at their request.
+Executed: rolled-back DB test (14 checks); security advisor (intentional definer warnings, leaked-password protection off; no anon-executable definer functions); tsc, eslint, vitest 10/10, Playwright 14/14 (axe on public pages, light and dark), next build, OpenNext build, wrangler dry-run, clean npm ci.
+NOT executed: signed-in screens in automation; password-reset email end to end.

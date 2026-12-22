@@ -4,9 +4,10 @@ import { OnboardingForm } from "./OnboardingForm";
 
 export const metadata = { title: "প্রোফাইল সেটআপ" };
 
-export default async function OnboardingPage() {
+export default async function OnboardingPage({ searchParams }: { searchParams: Promise<{ edit?: string }> }) {
+  const { edit } = await searchParams;
   const { profile } = await requireStudent();
-  if (profile.onboarded) redirect("/app");
+  if (profile.onboarded && !edit) redirect("/app");
   return (
     <main className="mx-auto max-w-md px-5 py-8">
       <h1 className="text-2xl font-bold">স্বাগতম, {profile.display_name}</h1>

@@ -1,6 +1,7 @@
 "use server";
 import { redirect } from "next/navigation";
 import { z } from "zod";
+import { headers } from "next/headers";
 import { createClient } from "@/lib/supabase/server";
 
 export type FormState = { error?: string; message?: string };
@@ -48,7 +49,20 @@ export async function requestPasswordReset(_: FormState, form: FormData): Promis
   const email = z.string().trim().email().safeParse(form.get("email"));
   if (!email.success) return { error: "সঠিক ইমেইল দিন" };
   const supabase = await createClient();
-  await supabase.auth.resetPasswordForEmail(email.data);
+  const origin = (await headers()).get("origin");
+  await supabase.auth.resetPasswordForEmail(email.data, origin ? { redirectTo: `${origin}/auth/confirm` } : undefined);
   // Same message either way: do not reveal which emails exist.
   return { message: "ইমেইলটি নিবন্ধিত থাকলে পাসওয়ার্ড রিসেটের লিঙ্ক পাঠানো হয়েছে।" };
+}
+
+export async function updatePassword(_: FormState, form: FormData): Promise<FormState> {
+  const password = z.string().min(8, "পাসওয়ার্ড কমপক্ষে ৮ অক্ষরের হতে হবে").max(72).safeParse(form.get("password"));
+  if (!password.success) return { error: password.error.issues[0].message };
+  if (form.get("confirm") !== password.data) return { error: "দুটি পাসওয়ার্ড মিলছে না" };
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return { error: "লিঙ্কের মেয়াদ শেষ। আবার রিসেট লিঙ্ক চেয়ে নিন।" };
+  const { error } = await supabase.auth.updateUser({ password: password.data });
+  if (error) return { error: "পাসওয়ার্ড বদলানো যায়নি। আগেরটির থেকে আলাদা পাসওয়ার্ড দিন।" };
+  redirect("/app");
 }

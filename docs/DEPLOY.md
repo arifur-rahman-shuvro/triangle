@@ -14,7 +14,7 @@ NOT verified: a real deployment and the running site (the sandbox has no Cloudfl
 4. **Build variables** (not just runtime — `NEXT_PUBLIC_*` values are baked in at build time):
    - `NEXT_PUBLIC_SUPABASE_URL` = `https://aafbksupyahqxhxeitfn.supabase.co`
    - `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` = the `sb_publishable_…` key (public by design; safe in the browser, protected by RLS)
-5. Save and deploy. The site appears at `https://trivuz.<your-subdomain>.workers.dev`.
+5. Save and deploy. The site appears at `https://triangle.<your-subdomain>.workers.dev`.
 
 ## Option B — from your computer
 ```
@@ -34,3 +34,6 @@ npm run deploy
 - Never put the Supabase **service role** key in build variables or the repo. The app does not use it.
 - Next 16's `proxy.ts` runs on the Node runtime, which OpenNext does not support yet, so the session-refresh file is `src/middleware.ts` (edge runtime). Migrate back when OpenNext supports Node middleware.
 - Use a separate Supabase project and Worker for staging before real student data arrives.
+
+## Supabase Auth URLs (needed for password reset and email confirmation)
+Authentication → URL Configuration: Site URL = the live address; Redirect URLs include `https://triangle.arifurrahmanshuvroars.workers.dev/**`.

@@ -6,11 +6,14 @@ export const metadata = { title: "অ্যাডমিন" };
 
 const NAV: { href: string; label: string; roles: AppRole[] }[] = [
   { href: "/admin", label: "ড্যাশবোর্ড", roles: [...STAFF_ROLES] },
+  { href: "/admin/students", label: "শিক্ষার্থী", roles: ["super_admin", "academic_admin", "support"] },
   { href: "/admin/curriculum", label: "কারিকুলাম", roles: ["super_admin", "academic_admin"] },
   { href: "/admin/questions", label: "প্রশ্নব্যাংক", roles: ["super_admin", "academic_admin", "question_editor", "reviewer"] },
   { href: "/admin/exams", label: "মক পরীক্ষা", roles: ["super_admin", "academic_admin", "exam_manager"] },
   { href: "/admin/announcements", label: "ঘোষণা", roles: ["super_admin", "academic_admin", "support"] },
   { href: "/admin/reports", label: "রিপোর্ট", roles: ["super_admin", "academic_admin", "question_editor", "reviewer", "support"] },
+  { href: "/admin/team", label: "দল ও ভূমিকা", roles: ["super_admin"] },
+  { href: "/admin/ai", label: "এআই", roles: ["super_admin"] },
   { href: "/admin/audit", label: "অডিট লগ", roles: ["super_admin"] },
 ];
 

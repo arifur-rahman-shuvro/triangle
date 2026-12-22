@@ -7,7 +7,8 @@ import { logout } from "@/lib/auth/actions";
 export const metadata = { title: "হোম" };
 
 export default async function Dashboard() {
-  const { supabase, profile } = await requireStudent();
+  const { supabase, profile, user } = await requireStudent();
+  const { count: staffRoles } = await supabase.from("user_roles").select("role", { count: "exact", head: true }).eq("user_id", user.id);
   if (!profile.onboarded) redirect("/app/onboarding");
   const [{ data }, { data: prog }, { data: news }] = await Promise.all([supabase.rpc("my_activity"), supabase.rpc("my_progress"),
     supabase.from("announcements").select("id,title,body,track").or(`expires_at.is.null,expires_at.gt.${new Date().toISOString()}`).order("published_at", { ascending: false }).limit(10)]);
@@ -52,6 +53,10 @@ export default async function Dashboard() {
       <div className="grid grid-cols-2 gap-3 text-sm">
         <Link href="/app/rewards" className="rounded-[var(--radius-card)] border border-line bg-surface p-4 font-medium">পয়েন্ট ও ব্যাজ →</Link>
         <Link href="/app/downloads" className="rounded-[var(--radius-card)] border border-line bg-surface p-4 font-medium">অফলাইন ডাউনলোড →</Link>
+      </div>
+      <div className="flex flex-wrap gap-4 text-sm">
+        <Link href="/app/profile" className="underline">প্রোফাইল</Link>
+        {!!staffRoles && <Link href="/admin" className="font-semibold text-brand underline">অ্যাডমিন প্যানেল</Link>}
       </div>
       <form action={logout}>
         <button className="h-11 rounded-xl border border-line px-4 text-sm">লগআউট</button>

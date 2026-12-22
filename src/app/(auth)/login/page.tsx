@@ -20,6 +20,8 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
           { name: "password", label: "পাসওয়ার্ড", type: "password", autoComplete: "current-password" },
         ]}
       />
+      <p className="mt-3 text-sm"><Link className="text-brand underline" href="/forgot-password">পাসওয়ার্ড ভুলে গেছেন?</Link></p>
+      {error === "link" && <p role="alert" className="mt-3 text-sm text-danger">লিঙ্কটি কাজ করেনি বা মেয়াদ শেষ। আবার চেষ্টা করুন।</p>}
       <p className="mt-5 text-sm text-muted">
         নতুন? <Link className="font-medium text-brand underline" href="/register">অ্যাকাউন্ট খুলুন</Link>
       </p>
