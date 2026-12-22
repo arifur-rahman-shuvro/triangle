@@ -1,3 +1,4 @@
+import { ServiceWorker } from "@/components/pwa/ServiceWorker";
 import type { Metadata, Viewport } from "next";
 import "@fontsource-variable/noto-sans-bengali";
 import "@fontsource-variable/inter";
@@ -23,7 +24,7 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="bn" suppressHydrationWarning>
-      <body>{children}</body>
+      <body>{children}<ServiceWorker /></body>
     </html>
   );
 }

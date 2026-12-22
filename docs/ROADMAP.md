@@ -54,7 +54,8 @@ _Built and DB-tested: chapter/topic progress with sample guards, spaced revision
 - Revision: wrong queue, bookmark collections, spaced repetition (1/3/7/14 days), mastery across separate sessions.
 - Exit: analytics reconcile with raw responses in tests.
 
-### M6 — Engagement & PWA/offline  ⬜
+### M6 — Engagement & PWA/offline  🟨
+_Built: derived XP, badges, daily challenge, opt-in pseudonymous leaderboard, announcements, offline packs with sync, service worker. Remaining: web push (not built), online browser verification of download and sync._
 - XP ledger with caps, streak (Asia/Dhaka), badges, daily challenge, privacy-safe leaderboard (opt-in, pseudonymous). 1v1 battles deferred until child-safety review (see risks).
 - Service worker, offline syllabus + downloaded packs (IndexedDB), local response queue, sync status, conflict policy. Offline practice is never presented as an official timed exam.
 - Notifications + announcements (in-app).

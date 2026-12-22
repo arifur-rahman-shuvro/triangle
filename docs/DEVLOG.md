@@ -77,3 +77,11 @@ Built: migration 009 (my_progress, start_revision, spaced schedule 1/3/7/14 Asia
 Fixed: during a live mock exam a student could have read keys of exam questions via reveal_question or practice sessions. Practice/reveal/revision/finished-review RPCs now raise exam_in_progress. Limit: a second account or device signed into another account can still look questions up.
 Mastery labels are estimates (see src/lib/student/mastery.ts).
 Executed: rolled-back DB test, 18 checks; tsc, eslint, vitest, next build, OpenNext build. NOT executed: browser/live verification, e2e.
+
+## M6 — Engagement, announcements, offline (2026-12-22)
+Built: migration 010; /app/rewards, /app/downloads, /offline-practice (static), daily challenge, announcements (/admin/announcements), service worker + PNG icons, offline answer sync.
+Decisions: XP computed from answer history (no mutable ledger); offline answers earn no XP; leaderboard is opt-in, same track, generated alias; service worker never caches signed-in pages.
+Trade-off for owner review: offline packs contain answer keys, so a pack downloaded before a mock exam can be read during it (download itself is blocked while an exam is live).
+Executed: rolled-back DB test (14 checks); Playwright on a local production build: SW takes control, server stopped + offline, offline page served, pack practice, answer queued, Bangla and KaTeX render. tsc, eslint, vitest, next build, OpenNext build.
+NOT executed: download and sync against the live project, behaviour on the deployed Cloudflare site, install prompt on a phone.
+Performance note: weekly_leaderboard computes XP per opted-in user; fine for small cohorts, needs a materialised table before large scale.
