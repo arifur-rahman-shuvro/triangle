@@ -2,6 +2,7 @@
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { requireRole, requireStudent } from "@/lib/auth/session";
+import { fromDhakaInput } from "@/lib/time";
 
 const uuid = z.string().uuid();
 const EXAM_ROLES = ["super_admin", "academic_admin", "exam_manager"] as const;
@@ -12,6 +13,11 @@ const ERR: Record<string, string> = {
   chapter_track_mismatch: "বেছে নেওয়া অধ্যায় এই স্তরের নয়।",
 };
 const adminErr = (m: string) => m.startsWith("not_enough_questions") ? `প্রকাশিত প্রশ্ন যথেষ্ট নেই: ${m.split(": ")[1] ?? ""}` : ERR[m] ?? m;
+
+const START_ERR: Record<string, string> = {
+  not_open: "পরীক্ষাটি এখনো শুরু হয়নি।", closed: "পরীক্ষার সময় পার হয়ে গেছে।", already_taken: "এই পরীক্ষা একবারই দেওয়া যায়।",
+  not_enough_questions: "বেছে নেওয়া অধ্যায়ে কমপক্ষে ৫টি প্রশ্ন দরকার।",
+};
 
 const bp = z.object({
   title: z.string().trim().min(3, "শিরোনাম কমপক্ষে ৩ অক্ষর").max(120),
@@ -52,7 +58,7 @@ export async function startExam(formData: FormData) {
   const id = uuid.safeParse(formData.get("id"));
   if (!id.success) redirect("/app/mock");
   const { data, error } = await supabase.rpc("start_exam", { _blueprint: id.data });
-  if (error || !data) bounce("/app/mock", "error", "পরীক্ষা শুরু করা যায়নি। পরে আবার চেষ্টা করুন।");
+  if (error || !data) bounce("/app/mock", "error", START_ERR[error?.message ?? ""] ?? "পরীক্ষা শুরু করা যায়নি। পরে আবার চেষ্টা করুন।");
   redirect(`/app/mock/${data}`);
 }
 
@@ -71,4 +77,27 @@ export async function submitExam(attempt: string) {
   if (!uuid.safeParse(attempt).success) redirect("/app/mock");
   await supabase.rpc("submit_exam", { _id: attempt });
   redirect(`/app/mock/${attempt}`);
+}
+
+export async function startCustomExam(formData: FormData) {
+  const { supabase } = await requireStudent();
+  const chapters = formData.getAll("chapter").map(String).filter((c) => uuid.safeParse(c).success);
+  if (!chapters.length) bounce("/app/mock", "error", "অন্তত একটি অধ্যায় বেছে নিন।");
+  const { data, error } = await supabase.rpc("start_custom_exam", {
+    _chapters: chapters, _count: Number(formData.get("count")), _minutes: Number(formData.get("minutes")), _negative: Number(formData.get("negative")),
+  });
+  if (error || !data) bounce("/app/mock", "error", START_ERR[error?.message ?? ""] ?? "টেস্ট শুরু করা যায়নি।");
+  redirect(`/app/mock/${data}`);
+}
+
+export async function setExamSchedule(formData: FormData) {
+  const { supabase } = await requireRole([...EXAM_ROLES]);
+  const id = uuid.safeParse(formData.get("id"));
+  if (!id.success) bounce("/admin/exams", "error", "তথ্য সঠিক নয়");
+  const at = (k: string) => fromDhakaInput(String(formData.get(k) ?? ""));
+  const opens = at("opens_at"), closes = at("closes_at");
+  if (opens && closes && closes <= opens) bounce("/admin/exams", "error", "বন্ধের সময় শুরুর পরে হতে হবে।");
+  const { error } = await supabase.rpc("admin_set_exam_schedule", { _id: id.data!, _opens: opens, _closes: closes, _results: at("results_at") });
+  if (error) bounce("/admin/exams", "error", adminErr(error.message));
+  bounce("/admin/exams", "ok", "সময়সূচি সংরক্ষিত হয়েছে");
 }

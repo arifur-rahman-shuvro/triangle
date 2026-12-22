@@ -7,7 +7,7 @@ import { PROVENANCE_LABEL } from "@/lib/student/bank";
 import { QuestionForm } from "@/components/admin/QuestionForm";
 import { Flash, btn, btnGhost } from "@/components/admin/Flash";
 import { loadQuestionChoices } from "@/lib/admin/questionData";
-import { transitionQuestion } from "@/lib/admin/actions";
+import { rescoreQuestion, transitionQuestion } from "@/lib/admin/actions";
 
 export const metadata = { title: "প্রশ্ন সম্পাদনা" };
 const STATUS: Record<string, string> = {
@@ -88,6 +88,18 @@ export default async function QuestionPage({ params, searchParams }: {
               {key?.rationales?.[String(o.label)] && <span className="block text-xs font-normal text-muted"><RichText text={key.rationales[String(o.label)]} /></span>}</li>))}</ol>
           {key?.explanation_bn && <p className="mt-2">ব্যাখ্যা: <RichText text={key.explanation_bn} /></p>}
           <p className="mt-2 text-muted">উৎসের ধরন: {PROVENANCE_LABEL[q.provenance]}{q.source_year ? ` · ${choices.boards.find((x) => x.id === q.source_board_id)?.name ?? ""} ${q.source_year}` : ""}{q.source_note ? ` · ${q.source_note}` : ""}</p>
+        </section>
+      )}
+
+      {q.status === "published" && roles.some((r) => ["super_admin", "academic_admin"].includes(r)) && (
+        <section className="rounded-xl border border-line bg-surface p-4 text-sm">
+          <h2 className="font-semibold">পুনর্মূল্যায়ন</h2>
+          <p className="mt-1 text-muted">ভুল উত্তর-চাবি ঠিক করে প্রকাশের পর আগের অনুশীলন ও পরীক্ষার ফল নতুন করে হিসাব করে। বিকল্পের ক্রম বা লেখা বদলে থাকলে চালাবেন না।</p>
+          <form action={rescoreQuestion} className="mt-2 flex flex-wrap items-center gap-3">
+            <input type="hidden" name="id" value={id} />
+            <label className="flex items-center gap-1"><input type="checkbox" name="confirm" value="yes" required /> বিকল্প বদলায়নি</label>
+            <button className={btnGhost}>ফল আবার হিসাব করুন</button>
+          </form>
         </section>
       )}
 

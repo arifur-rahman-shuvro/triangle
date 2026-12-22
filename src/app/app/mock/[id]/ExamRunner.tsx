@@ -6,7 +6,7 @@ import { saveExamAnswer, submitExam } from "@/lib/exam/actions";
 
 type Q = { id: string; stem_bn: string; stem_image_path?: string | null; options: { label: number; text_bn: string }[]; correct_label?: number; explanation?: string | null };
 export type ExamData = {
-  attempt: { id: string; status: string; title: string; total: number; seconds_left: number; negative_fraction: number; marks_per_question: number; score: number; max_score: number; correct: number; wrong: number; skipped: number };
+  attempt: { id: string; status: string; title: string; total: number; seconds_left: number; negative_fraction: number; marks_per_question: number; pending?: boolean; results_at?: string | null; score: number; max_score: number; correct: number; wrong: number; skipped: number };
   questions: Q[]; answers: Record<string, { selected: number | null; marked: boolean }>;
 };
 const LABEL = ["", "ক", "খ", "গ", "ঘ", "ঙ", "চ"];

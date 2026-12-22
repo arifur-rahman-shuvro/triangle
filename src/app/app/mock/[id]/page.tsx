@@ -3,6 +3,7 @@ import Link from "next/link";
 import { requireStudent } from "@/lib/auth/session";
 import { RichText } from "@/components/RichText";
 import { QuestionImage } from "@/components/QuestionImage";
+import { dhaka } from "@/lib/time";
 import { ExamRunner, type ExamData } from "./ExamRunner";
 
 const EXAM_BUSY = "/app/mock?error=" + encodeURIComponent("পরীক্ষা চলাকালে অনুশীলন বা আগের উত্তর দেখা যায় না। আগে পরীক্ষাটি শেষ করুন।");
@@ -19,6 +20,13 @@ export default async function ExamPage({ params }: { params: Promise<{ id: strin
   const d = data as ExamData;
   if (d.attempt.status === "in_progress") return <ExamRunner id={id} data={d} />;
   const a = d.attempt;
+  if (a.pending) return (
+    <main className="space-y-4 px-5 py-4">
+      <h1 className="text-2xl font-bold">{a.title}</h1>
+      <p className="rounded-xl bg-surface-2 p-4 text-sm">উত্তর জমা হয়েছে। ফল ও সঠিক উত্তর দেখা যাবে {a.results_at && dhaka(a.results_at)}-এ।</p>
+      <Link href="/app/mock" className="inline-flex h-11 items-center rounded-xl bg-brand px-4 text-sm font-semibold text-brand-ink">সব পরীক্ষা</Link>
+    </main>
+  );
   return (
     <main className="space-y-5 px-5 py-4">
       <h1 className="text-2xl font-bold">{a.title} — ফলাফল</h1>

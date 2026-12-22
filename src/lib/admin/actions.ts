@@ -149,3 +149,12 @@ export async function transitionQuestion(form: FormData) {
   }), Object.fromEntries(form), back);
   await run(back, STAFF_ROLES, (sb) => sb.rpc("transition_question", { _id: id, _to: d.to, _note: d.note || null }), "অবস্থা বদলানো হয়েছে");
 }
+
+export async function rescoreQuestion(formData: FormData) {
+  const { supabase } = await requireRole(["super_admin", "academic_admin"]);
+  const id = z.string().uuid().safeParse(formData.get("id"));
+  if (!id.success || formData.get("confirm") !== "yes") redirect("/admin/questions");
+  const { data, error } = await supabase.rpc("admin_rescore_question", { _question: id.data });
+  const r = data as { practice: number; exams: number } | null;
+  redirect(`/admin/questions/${id.data}?` + (error || !r ? "error=" + encodeURIComponent("হিসাব করা যায়নি") : "ok=" + encodeURIComponent(`বদলেছে: অনুশীলনের ${r.practice}টি উত্তর, ${r.exams}টি পরীক্ষা`)));
+}

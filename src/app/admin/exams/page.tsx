@@ -1,9 +1,10 @@
 import { requireRole } from "@/lib/auth/session";
-import { saveBlueprint, setBlueprintStatus } from "@/lib/exam/actions";
+import { toDhakaInput } from "@/lib/time";
+import { saveBlueprint, setBlueprintStatus, setExamSchedule } from "@/lib/exam/actions";
 import { Flash, input, btn, btnGhost } from "@/components/admin/Flash";
 
 export const metadata = { title: "মক পরীক্ষা" };
-type BP = { id: string; title: string; track: string; status: string; duration_min: number; negative_fraction: number; marks_per_question: number; total_questions: number; rules: { chapter: string; count: number; available: number }[] };
+type BP = { id: string; title: string; track: string; status: string; duration_min: number; negative_fraction: number; marks_per_question: number; total_questions: number; opens_at: string | null; closes_at: string | null; results_at: string | null; rules: { chapter: string; count: number; available: number }[] };
 const ST: Record<string, string> = { draft: "ড্রাফ্ট", published: "প্রকাশিত", archived: "আর্কাইভ" };
 
 export default async function ExamsAdmin({ searchParams }: { searchParams: Promise<{ error?: string; ok?: string }> }) {
@@ -32,6 +33,18 @@ export default async function ExamsAdmin({ searchParams }: { searchParams: Promi
               {b.status === "draft" && <button name="to" value="published" className={btn}>প্রকাশ করুন</button>}
               {b.status !== "archived" && <button name="to" value="archived" className={btnGhost}>আর্কাইভ</button>}
             </form>
+            {b.status !== "archived" && (
+              <details>
+                <summary className="cursor-pointer py-2 font-medium">সময়সূচি ও ফল প্রকাশ (ঢাকা সময়)</summary>
+                <form action={setExamSchedule} className="grid gap-2 sm:grid-cols-3">
+                  <input type="hidden" name="id" value={b.id} />
+                  {([["opens_at", "শুরু", b.opens_at], ["closes_at", "বন্ধ", b.closes_at], ["results_at", "ফল প্রকাশ", b.results_at]] as const).map(([n, l, v]) => (
+                    <label key={n}>{l}<input type="datetime-local" name={n} defaultValue={toDhakaInput(v)} className={`${input} mt-1`} /></label>))}
+                  <p className="text-muted sm:col-span-3">খালি রাখলে সীমা নেই। “বন্ধ” বা “ফল প্রকাশ” সময় দিলে শিক্ষার্থী একবারই দিতে পারবে। ফল লুকানো থাকলেও একই প্রশ্ন অনুশীলন/প্রশ্নব্যাংকে থাকলে সেখানে উত্তর দেখা যায়।</p>
+                  <button className={btnGhost}>সময়সূচি সংরক্ষণ</button>
+                </form>
+              </details>
+            )}
           </article>
         ))}
       </section>
