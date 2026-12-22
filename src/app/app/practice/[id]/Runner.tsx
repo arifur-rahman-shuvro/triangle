@@ -3,7 +3,8 @@ import { useRef, useState, useTransition } from "react";
 import { Bookmark, Flag } from "lucide-react";
 import { RichText } from "@/components/RichText";
 import { QuestionImage } from "@/components/QuestionImage";
-import { submitAnswer, finishSession, toggleBookmark, reportQuestion } from "@/lib/student/actions";
+import { ReadAloud } from "@/components/ReadAloud";
+import { saveConfidence, submitAnswer, finishSession, toggleBookmark, reportQuestion } from "@/lib/student/actions";
 
 type Q = { id: string; stem_bn: string; stem_image_path?: string | null; options: { label: number; text_bn: string }[]; provenance: string; board: string | null; year: number | null; bookmarked: boolean };
 type Ans = { selected: number; correct?: boolean; correct_label?: number; explanation?: string | null; rationales?: Record<string, string> };
@@ -23,6 +24,7 @@ export function Runner({ id, data }: { id: string; data: RunnerData }) {
   const [msg, setMsg] = useState<string | null>(null);
   const [reporting, setReporting] = useState(false);
   const [pending, start] = useTransition();
+  const [guess, setGuess] = useState<Record<string, boolean>>({});
   const shown = useRef(now());
   const q = data.questions[i];
   const a = answers[q.id];
@@ -37,7 +39,7 @@ export function Runner({ id, data }: { id: string; data: RunnerData }) {
       const r = await submitAnswer(id, q.id, label, now() - shown.current);
       if (r.error === "exam_in_progress") setMsg("মক পরীক্ষা চলছে; পরীক্ষা শেষ করে অনুশীলনে ফিরুন।");
       else if (r.error || !r.data) setMsg("উত্তর জমা হয়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।");
-      else setAnswers((p) => ({ ...p, [q.id]: r.data! }));
+      else { setAnswers((p) => ({ ...p, [q.id]: r.data! })); await saveConfidence(id, q.id, !guess[q.id]); }
     });
   };
   const mark = () => {
@@ -66,7 +68,11 @@ export function Runner({ id, data }: { id: string; data: RunnerData }) {
         <p className="mb-2 text-xs text-muted">{PROV[q.provenance]}{q.provenance === "board_exact" && q.board ? ` · ${q.board} ${q.year}` : ""}</p>
         <h1 className="text-lg font-semibold leading-relaxed"><RichText text={q.stem_bn} /></h1>
         <QuestionImage path={q.stem_image_path} />
-        <ul className="mt-4 space-y-2" role="radiogroup" aria-label="বিকল্প">
+        <ReadAloud text={`${q.stem_bn}। ${q.options.map((o) => `${LABEL[o.label]}: ${o.text_bn}`).join("। ")}`} />
+        <label className="mt-2 flex min-h-9 items-center gap-2 text-sm text-muted">
+          <input type="checkbox" checked={!!guess[q.id]} disabled={!!a && instant} onChange={(e) => { const g = e.target.checked; setGuess((p) => ({ ...p, [q.id]: g })); if (a) start(() => saveConfidence(id, q.id, !g)); }} /> আন্দাজে দিচ্ছি
+        </label>
+        <ul className="mt-2 space-y-2" role="radiogroup" aria-label="বিকল্প">
           {q.options.map((o) => {
             const chosen = a?.selected === o.label;
             const reveal = a && instant;

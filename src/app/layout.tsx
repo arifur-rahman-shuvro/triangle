@@ -2,6 +2,7 @@ import { ServiceWorker } from "@/components/pwa/ServiceWorker";
 import type { Metadata, Viewport } from "next";
 import "@fontsource-variable/noto-sans-bengali";
 import "@fontsource-variable/inter";
+import { PREFS_SCRIPT } from "@/components/Prefs";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -24,6 +25,7 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="bn" suppressHydrationWarning>
+      <head><script dangerouslySetInnerHTML={{ __html: PREFS_SCRIPT }} /></head>
       <body>{children}<ServiceWorker /></body>
     </html>
   );

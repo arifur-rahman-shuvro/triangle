@@ -18,7 +18,7 @@ for (const path of ["/", "/login", "/register", "/forgot-password", "/offline-pr
 }
 
 test("signed-out visitors cannot open student or admin pages", async ({ page }) => {
-  for (const path of ["/app", "/app/practice", "/app/mock", "/app/bank", "/app/progress", "/app/profile", "/update-password", "/admin", "/admin/team", "/admin/students", "/admin/system", "/admin/quality", "/admin/export"]) {
+  for (const path of ["/app", "/app/practice", "/app/mock", "/app/bank", "/app/progress", "/app/profile", "/update-password", "/admin", "/admin/team", "/admin/students", "/admin/system", "/app/plan", "/app/settings", "/app/challenge", "/app/sheet", "/admin/quality", "/admin/export"]) {
     await page.goto(path);
     await expect(page).toHaveURL(/\/login/);
   }

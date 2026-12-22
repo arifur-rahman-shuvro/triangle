@@ -103,3 +103,30 @@ export async function resolveReport(formData: FormData) {
   const { error } = await supabase.rpc("resolve_report", { _id: id.data, _status: status.data, _note: note });
   redirect("/admin/reports?" + (error ? "error=" + encodeURIComponent(error.message) : "ok=" + encodeURIComponent("হালনাগাদ হয়েছে")));
 }
+
+export async function joinChallenge(fd: FormData) {
+  const { supabase } = await requireStudent();
+  const code = String(fd.get("code") ?? "").trim().toUpperCase();
+  const { data, error } = /^[0-9A-F]{8}$/.test(code) ? await supabase.rpc("join_challenge", { _code: code }) : { data: null, error: null };
+  if (error || !data) redirect("/app/challenge?error=" + encodeURIComponent(error?.message === "exam_in_progress" ? "আগে চলমান পরীক্ষাটি শেষ করুন।" : "কোডটি পাওয়া যায়নি, মেয়াদ শেষ, বা অন্য স্তরের।"));
+  redirect(`/app/practice/${data}`);
+}
+
+export async function createChallenge(session: string) {
+  const { supabase } = await requireStudent();
+  const { data, error } = await supabase.rpc("create_challenge", { _session: session });
+  if (error || !data) redirect("/app/challenge?error=" + encodeURIComponent(error?.message === "too_short" ? "কমপক্ষে ৫টি প্রশ্নের অনুশীলন দরকার।" : "কোড বানানো যায়নি।"));
+  redirect(`/app/challenge?code=${data}`);
+}
+
+export async function saveConfidence(session: string, question: string, sure: boolean) {
+  const { supabase, user } = await requireStudent();
+  await supabase.from("answer_confidence").upsert({ session_id: session, question_id: question, user_id: user.id, sure });
+}
+
+export async function saveMistakeReason(question: string, reason: string) {
+  const { supabase, user } = await requireStudent();
+  if (!["concept", "memory", "careless", "misread"].includes(reason)) return { error: true };
+  const { error } = await supabase.from("mistake_reasons").upsert({ user_id: user.id, question_id: question, reason, updated_at: new Date().toISOString() });
+  return { error: !!error };
+}

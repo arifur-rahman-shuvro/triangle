@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { requireStudent } from "@/lib/auth/session";
+import { createChallenge } from "@/lib/student/actions";
+import { MistakeReason } from "@/components/MistakeReason";
 import { RichText } from "@/components/RichText";
 import { QuestionImage } from "@/components/QuestionImage";
 
@@ -20,6 +22,13 @@ export default async function ResultPage({ params }: { params: Promise<{ id: str
   if (error || !data) redirect("/app/practice");
   const r = data as Result;
   const wrong = r.answered - r.correct;
+  const [{ data: conf }, { data: why }] = await Promise.all([
+    supabase.from("answer_confidence").select("question_id,sure").eq("session_id", id),
+    supabase.from("mistake_reasons").select("question_id,reason").in("question_id", r.items.map((i) => i.question_id)),
+  ]);
+  const guessed = new Set(conf?.filter((c) => !c.sure).map((c) => c.question_id));
+  const sureWrong = r.items.filter((i) => i.is_correct === false && !guessed.has(i.question_id)).length;
+  const luckyRight = r.items.filter((i) => i.is_correct && guessed.has(i.question_id)).length;
   return (
     <main className="space-y-5 px-5 py-4">
       <h1 className="text-2xl font-bold">সেশনের ফলাফল</h1>
@@ -39,6 +48,11 @@ export default async function ResultPage({ params }: { params: Promise<{ id: str
         <Link href="/app/practice" className="flex h-11 items-center rounded-xl bg-brand px-4 text-sm font-semibold text-brand-ink">আবার অনুশীলন</Link>
         {wrong > 0 && <Link href="/app/practice" className="flex h-11 items-center rounded-xl border border-line px-4 text-sm">ভুলগুলো ঝালাই (অনুশীলনে “ভুল করা প্রশ্ন”)</Link>}
       </div>
+      {guessed.size > 0 && <p className="rounded-xl bg-surface-2 p-3 text-sm">নিশ্চিত ভেবেও ভুল: <b>{sureWrong}টি</b> (এগুলো আগে দেখুন) · আন্দাজে সঠিক: <b>{luckyRight}টি</b></p>}
+      <div className="flex flex-wrap gap-2 text-sm">
+        {r.total >= 5 && <form action={createChallenge.bind(null, id)}><button className="h-11 rounded-xl border border-line px-4">বন্ধুকে চ্যালেঞ্জ করুন</button></form>}
+        <Link href={`/app/sheet?session=${id}`} className="flex h-11 items-center rounded-xl border border-line px-4">প্রিন্ট পত্র</Link>
+      </div>
       <section className="space-y-3">
         <h2 className="font-semibold">প্রশ্ন ধরে পর্যালোচনা</h2>
         {r.items.map((it, n) => (
@@ -50,6 +64,8 @@ export default async function ResultPage({ params }: { params: Promise<{ id: str
               <span className={it.is_correct ? "text-teal" : "text-danger"}>{it.is_correct ? "✔" : it.selected ? "✘" : "—"}</span>
             </p>
             {it.explanation && <p className="mt-1 text-muted"><RichText text={it.explanation} /></p>}
+            {guessed.has(it.question_id) && <p className="mt-1 text-xs text-muted">আন্দাজে দেওয়া</p>}
+            {it.is_correct === false && <MistakeReason question={it.question_id} initial={why?.find((w) => w.question_id === it.question_id)?.reason} />}
           </article>
         ))}
       </section>

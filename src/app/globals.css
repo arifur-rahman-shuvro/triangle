@@ -92,3 +92,14 @@ body {
     scroll-behavior: auto !important;
   }
 }
+
+:root[data-calm] *, :root[data-calm] *::before, :root[data-calm] *::after {
+  animation: none !important;
+  transition: none !important;
+  scroll-behavior: auto !important;
+}
+
+@media print {
+  nav, header { display: none !important; }
+  html { background: #fff; color: #000; }
+}

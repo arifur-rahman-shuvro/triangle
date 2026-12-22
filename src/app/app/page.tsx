@@ -16,6 +16,8 @@ export default async function Dashboard() {
   const notices = (news ?? []).filter((n) => !n.track || n.track === profile.track).slice(0, 3);
   const due = (prog as { revision?: { due: number } } | null)?.revision?.due ?? 0;
   const a = data as { today_answered: number; total_answered: number; total_correct: number; streak_days: number; daily_goal: number | null; in_progress: string | null } | null;
+  const { data: fl } = await supabase.rpc("bank_filters");
+  const latestBoardYear = Math.max(0, ...((fl as { years?: number[] } | null)?.years ?? [])) || null;
   const has = (a?.total_answered ?? 0) > 0;
   return (
     <main className="space-y-5 px-5 py-4">
@@ -31,7 +33,7 @@ export default async function Dashboard() {
       {has && a ? (
         <section className="grid grid-cols-3 gap-3 text-center">
           <div className="rounded-[var(--radius-card)] border border-line bg-surface p-3"><p className="text-xl font-bold">{a.today_answered}{a.daily_goal ? `/${a.daily_goal}` : ""}</p><p className="text-xs text-muted">আজকের প্রশ্ন</p></div>
-          <div className="rounded-[var(--radius-card)] border border-line bg-surface p-3"><p className="text-xl font-bold">{a.streak_days}</p><p className="text-xs text-muted">ধারাবাহিক দিন</p></div>
+          <div className="rounded-[var(--radius-card)] border border-line bg-surface p-3"><p className="text-xl font-bold">{a.streak_days}</p><p className="text-xs text-muted">ধারাবাহিক দিন</p><p className="text-[10px] text-muted">সপ্তাহে ১ দিন বিরতি মাফ</p></div>
           <div className="rounded-[var(--radius-card)] border border-line bg-surface p-3"><p className="text-xl font-bold">{a.total_answered}</p><p className="text-xs text-muted">মোট উত্তর</p></div>
           {a.total_answered >= 10 && <p className="col-span-3 text-xs text-muted">সামগ্রিক শুদ্ধতা {Math.round((a.total_correct / a.total_answered) * 100)}% (পরিমাপকৃত, {a.total_answered}টি উত্তরের ভিত্তিতে)</p>}
         </section>
@@ -51,11 +53,15 @@ export default async function Dashboard() {
       </Link>
       <form action={startDaily}><button className="h-12 w-full rounded-xl border border-brand font-semibold text-brand">আজকের চ্যালেঞ্জ (১০টি প্রশ্ন)</button></form>
       <div className="grid grid-cols-2 gap-3 text-sm">
+        <Link href="/app/plan" className="rounded-[var(--radius-card)] border border-line bg-surface p-4 font-medium">পড়ার পরিকল্পনা →</Link>
+        <Link href="/app/challenge" className="rounded-[var(--radius-card)] border border-line bg-surface p-4 font-medium">বন্ধুকে চ্যালেঞ্জ →</Link>
+        {latestBoardYear && <Link href={`/app/bank?year=${latestBoardYear}`} className="col-span-2 rounded-[var(--radius-card)] border border-line bg-surface p-4 font-medium">{latestBoardYear} সালের বোর্ড প্রশ্ন →</Link>}
         <Link href="/app/rewards" className="rounded-[var(--radius-card)] border border-line bg-surface p-4 font-medium">পয়েন্ট ও ব্যাজ →</Link>
         <Link href="/app/downloads" className="rounded-[var(--radius-card)] border border-line bg-surface p-4 font-medium">অফলাইন ডাউনলোড →</Link>
       </div>
       <div className="flex flex-wrap gap-4 text-sm">
         <Link href="/app/profile" className="underline">প্রোফাইল</Link>
+        <Link href="/app/settings" className="underline">সেটিংস</Link>
         {!!staffRoles && <Link href="/admin" className="font-semibold text-brand underline">অ্যাডমিন প্যানেল</Link>}
       </div>
       <form action={logout}>

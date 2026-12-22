@@ -1,4 +1,5 @@
 import { requireStudent } from "@/lib/auth/session";
+import { league } from "@/lib/student/plan";
 import { setLeaderboard } from "@/lib/student/engagement";
 
 export const metadata = { title: "পয়েন্ট ও ব্যাজ" };
@@ -22,6 +23,7 @@ export default async function RewardsPage() {
         {[["মোট পয়েন্ট", r.xp_total], ["গত ৭ দিন", r.xp_week], ["সেরা স্ট্রিক", r.best_streak]].map(([l, v]) => (
           <div key={String(l)} className="rounded-[var(--radius-card)] border border-line bg-surface p-3"><p className="text-xl font-bold">{v}</p><p className="text-xs text-muted">{l}</p></div>))}
       </section>
+      <p className="rounded-xl bg-surface-2 p-3 text-sm">এই ৭ দিনের লিগ: <b>{league(r.xp_week).name}</b>{league(r.xp_week).next && ` · ${league(r.xp_week).next!.name} হতে আর ${league(r.xp_week).next!.need} পয়েন্ট`}</p>
       <p className="text-xs text-muted">দিনে কোনো প্রশ্ন প্রথমবার সঠিক হলে ১০ পয়েন্ট (দিনে সর্বোচ্চ ৩০০), দৈনিক চ্যালেঞ্জ শেষ করলে আরও ৫০। অফলাইন উত্তরে পয়েন্ট নেই।</p>
       <section className="grid grid-cols-2 gap-3">
         {r.badges.map((b) => (

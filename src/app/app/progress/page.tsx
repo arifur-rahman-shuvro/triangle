@@ -2,6 +2,7 @@ import Link from "next/link";
 import { requireStudent } from "@/lib/auth/session";
 import { startRevision } from "@/lib/student/actions";
 import { Flash, btn } from "@/components/admin/Flash";
+import { REASONS } from "@/lib/student/mistakes";
 import { level } from "@/lib/student/mastery";
 
 export const metadata = { title: "অগ্রগতি" };
@@ -15,6 +16,8 @@ export default async function ProgressPage({ searchParams }: { searchParams: Pro
   const { supabase } = await requireStudent();
   const { data, error } = await supabase.rpc("my_progress");
   const p = (data ?? { chapters: [], topics: [], revision: { due: 0, later: 0, next_due: null } }) as Progress;
+  const { data: why } = await supabase.from("mistake_reasons").select("reason");
+  const reasonCounts = Object.entries(REASONS).map(([k, v]) => [v, why?.filter((w) => w.reason === k).length ?? 0] as const).filter(([, n]) => n > 0);
   const subjects = [...new Set(p.chapters.map((c) => c.subject))];
   return (
     <main className="space-y-5 px-5 py-4">
@@ -29,6 +32,12 @@ export default async function ProgressPage({ searchParams }: { searchParams: Pro
           <p className="text-sm">আজ কোনো প্রশ্ন বাকি নেই।{p.revision.next_due && ` পরেরটি ${new Date(p.revision.next_due).toLocaleDateString("bn-BD", { day: "numeric", month: "long", timeZone: "UTC" })}।`}</p>
         )}
       </section>
+      {reasonCounts.length > 0 && (
+        <section className="rounded-[var(--radius-card)] border border-line bg-surface p-4 text-sm">
+          <h2 className="font-semibold">ভুলের কারণ (আপনার দেওয়া)</h2>
+          <ul>{reasonCounts.map(([l, n]) => <li key={l} className="flex justify-between"><span>{l}</span><span>{n}টি প্রশ্ন</span></li>)}</ul>
+        </section>
+      )}
       {p.chapters.length === 0 ? (
         <p className="rounded-[var(--radius-card)] border border-line bg-surface p-5 text-sm text-muted">
           এখনো কোনো উত্তর নেই। <Link href="/app/practice" className="underline">অনুশীলন শুরু করুন</Link> — আসল তথ্য জমলে এখানে দেখা যাবে।
