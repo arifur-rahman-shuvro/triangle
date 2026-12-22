@@ -6,6 +6,7 @@ import { requireStudent, requireRole } from "@/lib/auth/session";
 
 const uuid = z.string().uuid();
 const MSG: Record<string, string> = {
+  exam_in_progress: "আপনার একটি মক পরীক্ষা চলছে। পরীক্ষা জমা দেওয়ার পর অনুশীলন করা যাবে।",
   no_questions: "এই বিভাগে এখনো প্রকাশিত প্রশ্ন নেই। অন্য অধ্যায় বা মোড বেছে নিন।",
   rate_limited: "আজকের রিপোর্টের সীমা শেষ। কাল আবার চেষ্টা করুন।",
   already_reported: "এই প্রশ্নে আপনার একটি রিপোর্ট ইতিমধ্যে খোলা আছে।",
@@ -26,6 +27,13 @@ export async function startPractice(formData: FormData) {
   }
   const { data, error } = await supabase.rpc("start_practice_session", args);
   if (error || !data) redirect("/app/practice?error=" + encodeURIComponent(friendly(error?.message ?? "")));
+  redirect(`/app/practice/${data}`);
+}
+
+export async function startRevision() {
+  const { supabase } = await requireStudent();
+  const { data, error } = await supabase.rpc("start_revision", { _count: 20 });
+  if (error || !data) redirect("/app/progress?error=" + encodeURIComponent(friendly(error?.message ?? "")));
   redirect(`/app/practice/${data}`);
 }
 

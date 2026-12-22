@@ -48,7 +48,8 @@ _Core built and DB-tested. Remaining: scheduling, admin preview, result adjustme
 - Admin exam manager: blueprints, scheduling, pool-sufficiency warnings, preview.
 - Exit: scoring unit tests (correct/wrong/blank/negative on/off), double-submit test, deadline test — actually executed.
 
-### M5 — Results, analytics, revision  ⬜
+### M5 — Results, analytics, revision  🟨
+_Built and DB-tested: chapter/topic progress with sample guards, spaced revision. Remaining: trends over time, admin question-quality analytics, browser verification._
 - Result page, subject/chapter/topic breakdown with denominators, sample-size guards, measured vs estimated labels.
 - Revision: wrong queue, bookmark collections, spaced repetition (1/3/7/14 days), mastery across separate sessions.
 - Exit: analytics reconcile with raw responses in tests.

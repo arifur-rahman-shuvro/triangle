@@ -71,3 +71,9 @@ Built: migration 007 (blueprints, chapter rules, attempts, answers, server clock
 Executed: rolled-back DB tests with simulated users — 007: 19 checks (RBAC, publish blocked on too few questions, published immutable, no key leak, autosave, ownership, direct writes denied, scoring, deadline); 008: 5 checks. Security advisor re-run. tsc, eslint, vitest, next build, OpenNext build.
 NOT executed: UI in a real browser or against live data; timer/autosave behaviour in a browser; no e2e tests.
 Known limits: published blueprint is archived and re-created to change it; offline exam mode intentionally not supported.
+
+## M5 — Progress and revision (2026-12-22)
+Built: migration 009 (my_progress, start_revision, spaced schedule 1/3/7/14 Asia/Dhaka days computed from answer history; no new tables); /app/progress; dashboard due-revision card.
+Fixed: during a live mock exam a student could have read keys of exam questions via reveal_question or practice sessions. Practice/reveal/revision/finished-review RPCs now raise exam_in_progress. Limit: a second account or device signed into another account can still look questions up.
+Mastery labels are estimates (see src/lib/student/mastery.ts).
+Executed: rolled-back DB test, 18 checks; tsc, eslint, vitest, next build, OpenNext build. NOT executed: browser/live verification, e2e.

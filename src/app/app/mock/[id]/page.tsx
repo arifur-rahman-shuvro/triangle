@@ -1,9 +1,10 @@
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import Link from "next/link";
 import { requireStudent } from "@/lib/auth/session";
 import { RichText } from "@/components/RichText";
 import { ExamRunner, type ExamData } from "./ExamRunner";
 
+const EXAM_BUSY = "/app/mock?error=" + encodeURIComponent("পরীক্ষা চলাকালে অনুশীলন বা আগের উত্তর দেখা যায় না। আগে পরীক্ষাটি শেষ করুন।");
 export const metadata = { title: "মক টেস্ট" };
 const LABEL = ["", "ক", "খ", "গ", "ঘ", "ঙ", "চ"];
 
@@ -12,6 +13,7 @@ export default async function ExamPage({ params }: { params: Promise<{ id: strin
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
   const { supabase } = await requireStudent();
   const { data, error } = await supabase.rpc("get_exam_attempt", { _id: id });
+  if (error?.message === "exam_in_progress") redirect(EXAM_BUSY);
   if (error || !data) notFound();
   const d = data as ExamData;
   if (d.attempt.status === "in_progress") return <ExamRunner id={id} data={d} />;

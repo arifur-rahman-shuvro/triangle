@@ -34,7 +34,8 @@ export function Runner({ id, data }: { id: string; data: RunnerData }) {
     setMsg(null);
     start(async () => {
       const r = await submitAnswer(id, q.id, label, now() - shown.current);
-      if (r.error || !r.data) setMsg("উত্তর জমা হয়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।");
+      if (r.error === "exam_in_progress") setMsg("মক পরীক্ষা চলছে; পরীক্ষা শেষ করে অনুশীলনে ফিরুন।");
+      else if (r.error || !r.data) setMsg("উত্তর জমা হয়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।");
       else setAnswers((p) => ({ ...p, [q.id]: r.data! }));
     });
   };

@@ -3,6 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import { requireStudent } from "@/lib/auth/session";
 import { RichText } from "@/components/RichText";
 
+const EXAM_BUSY = "/app/mock?error=" + encodeURIComponent("পরীক্ষা চলাকালে অনুশীলন বা আগের উত্তর দেখা যায় না। আগে পরীক্ষাটি শেষ করুন।");
 export const metadata = { title: "সেশনের ফলাফল" };
 const LABEL = ["", "ক", "খ", "গ", "ঘ", "ঙ", "চ"];
 type Item = { question_id: string; stem_bn: string; options: { label: number; text_bn: string }[]; selected: number | null; is_correct: boolean | null; correct_label: number; explanation: string | null; rationales: Record<string, string> };
@@ -14,6 +15,7 @@ export default async function ResultPage({ params }: { params: Promise<{ id: str
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
   const { supabase } = await requireStudent();
   const { data, error } = await supabase.rpc("complete_practice_session", { _id: id });
+  if (error?.message === "exam_in_progress") redirect(EXAM_BUSY);
   if (error || !data) redirect("/app/practice");
   const r = data as Result;
   const wrong = r.answered - r.correct;
