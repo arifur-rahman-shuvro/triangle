@@ -97,3 +97,10 @@ Built: migration 012 (question-images bucket: 1 MB, PNG/JPG/WebP, upload-only fo
 Fixed: reviewers without edit rights could not see the question they were approving.
 Limits: images are public by URL (random names); replaced or unused uploads are not cleaned up; image questions are left out of offline packs; bank answers are not counted in progress.
 Executed: rolled-back DB test (13 checks); tsc, eslint, vitest, Playwright, next build, OpenNext build. NOT executed: a real file upload through Storage; signed-in screens in a browser.
+
+## Feature batches 1–4 (2026-12-22)
+Built: migrations 013–016 and their screens (see ROADMAP "Feature batches").
+Executed: rolled-back DB tests (013: 9, 014: 17, 015: 10, 016: 13 checks); tsc, eslint, vitest, next build, Playwright on public pages and route protection; security advisor (RLS-without-policy on 5 RPC-only tables is intentional; definer warnings intentional; leaked-password protection still off; no anon-executable definer functions).
+NOT executed: any signed-in screen in a browser; a real Storage upload; printing; read-aloud on a device; the deployed Cloudflare site. The live database has no questions yet.
+Limits: delayed exam results cannot stop a student seeing the answer if the same question is also in practice or the bank. Re-scoring assumes option order is unchanged. Privacy and terms are drafts awaiting owner review.
+

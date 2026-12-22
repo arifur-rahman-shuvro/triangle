@@ -16,3 +16,7 @@ Value/complexity: L, M, H. "Release": now = built, next = before or just after l
 | Question-quality signals (too easy, ambiguous distractor) from answer data | M (indirect) | M | H | minimum sample | next |
 | Open chat or forums | L | H | L | moderation and child safety | no |
 | Real-money prizes | L | H | negative | legal, gambling-like | no |
+
+## Built on 2026-12-22 (Claude's additions)
+Question quality analytics with a minimum sample and "check the key" flag · confidence tagging (sure but wrong first) · mistake reasons · study plan from exam date · code-only friend challenge (no names, no chat) · printable practice sheet · read-aloud with the device voice · one rest day a week in the streak. Measure after launch whether each is used; remove what is not.
+

@@ -71,6 +71,15 @@ _Built: dashboard, students, roles, review toggle, AI registry (off), suspension
 ### M8 — Deployment (needs owner approval)  ⬜
 - OpenNext build, wrangler config, staging then production, secrets via Cloudflare/Supabase (never in repo).
 
+## Feature batches (2026-12-22, owner authorised all)
+Built, database rules tested with rolled-back SQL; signed-in screens **not** yet checked in a browser:
+- Account deletion request (7-day wait), privacy/terms drafts, app error log, content export (migration 013).
+- Custom tests, exam schedule, delayed results, re-scoring (014).
+- Version compare, question remap, groups, learning outcomes, private source files, question quality analytics (015).
+- Settings, reminders, study plan, confidence and mistake tags, friend challenge, printable sheet, read-aloud, weekly league, rest day (016).
+
+Still open: web push, Google/phone login, paid AI, Android app, option images, onboarding using the admin-defined groups.
+
 ## Out of scope for now
 Android/Flutter, live AI, BCS/admission/job content, CQ/essay grading, parent portal, open chat.
 

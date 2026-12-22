@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { cookies } from "next/headers";
+import { dhaka } from "@/lib/time";
 import { redirect } from "next/navigation";
 import { requireStudent } from "@/lib/auth/session";
 import { startDaily } from "@/lib/student/engagement";
@@ -18,6 +20,11 @@ export default async function Dashboard() {
   const a = data as { today_answered: number; total_answered: number; total_correct: number; streak_days: number; daily_goal: number | null; in_progress: string | null } | null;
   const { data: fl } = await supabase.rpc("bank_filters");
   const latestBoardYear = Math.max(0, ...((fl as { years?: number[] } | null)?.years ?? [])) || null;
+  const muted = ((await cookies()).get("trivuz-mute")?.value ?? "").split(".");
+  const { data: ex } = muted.includes("exam") ? { data: null } : await supabase.rpc("list_exams");
+  type Soon = { id: string; title: string; window: string; opens_at: string | null; closes_at: string | null; taken: boolean };
+  const upcoming = ((ex as { exams?: Soon[] } | null)?.exams ?? [])
+    .filter((e) => !e.taken && ((e.window === "upcoming" && e.opens_at) || (e.window === "open" && e.closes_at))).slice(0, 2);
   const has = (a?.total_answered ?? 0) > 0;
   return (
     <main className="space-y-5 px-5 py-4">
@@ -43,7 +50,12 @@ export default async function Dashboard() {
           <p className="mt-1 text-sm text-muted">প্রথম অনুশীলন শেষ করলে এখানে আপনার আসল অগ্রগতি দেখা যাবে। কোনো সংখ্যা আগে থেকে বানানো দেখানো হয় না।</p>
         </section>
       )}
-      {due > 0 && (
+      {!muted.includes("exam") && upcoming.map((e) => (
+        <Link key={e.id} href="/app/mock" className="block rounded-[var(--radius-card)] border border-brand p-4 text-sm font-semibold">
+          {e.title} — {e.window === "upcoming" && e.opens_at ? `শুরু ${dhaka(e.opens_at)}` : `চলছে, বন্ধ ${dhaka(e.closes_at!)}`} →
+        </Link>
+      ))}
+      {due > 0 && !muted.includes("revision") && (
         <Link href="/app/progress" className="block rounded-[var(--radius-card)] border border-amber bg-amber/10 p-4 text-sm font-semibold">
           আজ পুনরায় দেখার জন্য {due}টি প্রশ্ন আছে →
         </Link>

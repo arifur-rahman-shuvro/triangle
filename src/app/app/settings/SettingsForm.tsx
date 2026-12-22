@@ -16,7 +16,17 @@ function save(next: Prefs) {
   listeners.forEach((f) => f());
 }
 
+const MUTE = "trivuz-mute";
+const readMute = () => document.cookie.split("; ").find((c) => c.startsWith(`${MUTE}=`))?.slice(MUTE.length + 1) ?? "";
+function setMute(key: string, on: boolean) {
+  const set = new Set(readMute().split(".").filter(Boolean));
+  if (on) set.delete(key); else set.add(key);
+  document.cookie = `${MUTE}=${[...set].join(".")}; path=/; max-age=31536000; samesite=lax`;
+  listeners.forEach((f) => f());
+}
+
 export function SettingsForm() {
+  const muted = useSyncExternalStore(subscribe, readMute, () => "").split(".");
   const raw = useSyncExternalStore(subscribe, read, () => "{}");
   let p: Prefs = {};
   try { p = JSON.parse(raw); } catch { /* ignore */ }
@@ -28,6 +38,10 @@ export function SettingsForm() {
       <label className="block">লেখার আকার<select className={select} value={p.size ?? 100} onChange={(e) => save({ ...p, size: Number(e.target.value) })}>
         <option value={100}>স্বাভাবিক</option><option value={115}>বড়</option><option value={130}>আরও বড়</option></select></label>
       <label className="flex min-h-11 items-center gap-2"><input type="checkbox" checked={!!p.calm} onChange={(e) => save({ ...p, calm: e.target.checked })} /> অ্যানিমেশন বন্ধ রাখুন</label>
+      <fieldset><legend className="font-medium">হোম পাতার অনুস্মারক</legend>
+        {([["revision", "রিভিশন বাকি থাকলে"], ["exam", "পরীক্ষা সামনে থাকলে"]] as const).map(([k, l]) => (
+          <label key={k} className="flex min-h-11 items-center gap-2"><input type="checkbox" checked={!muted.includes(k)} onChange={(e) => setMute(k, e.target.checked)} /> {l}</label>))}
+      </fieldset>
       <p className="text-muted">এই পছন্দ শুধু এই ডিভাইসে থাকে।</p>
     </div>
   );
