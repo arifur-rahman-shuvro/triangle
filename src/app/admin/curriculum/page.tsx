@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { requireRole } from "@/lib/auth/session";
 import { Flash, input, btn } from "@/components/admin/Flash";
-import { createBoard, createSubject, createPaper, createVersion } from "@/lib/admin/actions";
+import { createBoard, createSubject, createPaper, createVersion, createGroup, linkSubjectGroup } from "@/lib/admin/actions";
 
 export const metadata = { title: "কারিকুলাম" };
 const STATUS: Record<string, string> = { draft: "ড্রাফ্ট", published: "প্রকাশিত", archived: "আর্কাইভ" };
@@ -9,10 +9,12 @@ const STATUS: Record<string, string> = { draft: "ড্রাফ্ট", publish
 export default async function CurriculumPage({ searchParams }: { searchParams: Promise<{ error?: string; ok?: string }> }) {
   const { supabase } = await requireRole(["super_admin", "academic_admin"]);
   const sp = await searchParams;
-  const [versions, boards, subjects] = await Promise.all([
+  const [versions, boards, subjects, groups, links] = await Promise.all([
     supabase.from("syllabus_versions").select("id,track,label,academic_year,status,verified").order("created_at", { ascending: false }),
     supabase.from("boards").select("id,name_bn").order("name_bn"),
     supabase.from("subjects").select("id,track,name_bn").order("track").order("name_bn"),
+    supabase.from("edu_groups").select("id,track,name_bn").order("track").order("name_bn"),
+    supabase.from("subject_groups").select("subject_id,group_id"),
   ]);
   return (
     <main className="space-y-8">
@@ -68,6 +70,23 @@ export default async function CurriculumPage({ searchParams }: { searchParams: P
             </form>
           )}
         </div>
+      </section>
+
+      <section>
+        <h2 className="mb-3 text-lg font-semibold">গ্রুপ</h2>
+        <ul className="mb-2 text-sm text-muted">{groups.data?.map((g) => (
+          <li key={g.id}>{g.track.toUpperCase()} · {g.name_bn}: {links.data?.filter((l) => l.group_id === g.id).map((l) => subjects.data?.find((s) => s.id === l.subject_id)?.name_bn).filter(Boolean).join(", ") || "কোনো বিষয় নেই"}</li>))}</ul>
+        <form action={createGroup} className="flex max-w-md gap-2">
+          <select name="track" className={`${input} w-24`}><option value="ssc">SSC</option><option value="hsc">HSC</option></select>
+          <input name="name_bn" placeholder="গ্রুপের নাম" className={input} required /><button className={btn}>যোগ</button>
+        </form>
+        {!!groups.data?.length && !!subjects.data?.length && (
+          <form action={linkSubjectGroup} className="mt-3 flex max-w-md gap-2">
+            <select name="subject_id" aria-label="বিষয়" className={input}>{subjects.data.map((s) => <option key={s.id} value={s.id}>{s.track.toUpperCase()} · {s.name_bn}</option>)}</select>
+            <select name="group_id" aria-label="গ্রুপ" className={input}>{groups.data.map((g) => <option key={g.id} value={g.id}>{g.track.toUpperCase()} · {g.name_bn}</option>)}</select>
+            <button className={btn}>যুক্ত করুন</button>
+          </form>
+        )}
       </section>
     </main>
   );

@@ -158,3 +158,39 @@ export async function rescoreQuestion(formData: FormData) {
   const r = data as { practice: number; exams: number } | null;
   redirect(`/admin/questions/${id.data}?` + (error || !r ? "error=" + encodeURIComponent("হিসাব করা যায়নি") : "ok=" + encodeURIComponent(`বদলেছে: অনুশীলনের ${r.practice}টি উত্তর, ${r.exams}টি পরীক্ষা`)));
 }
+
+export async function remapQuestions(form: FormData) {
+  const id = String(form.get("id"));
+  const back = `/admin/curriculum/${id}`;
+  if (!uuid.safeParse(id).success || form.get("confirm") !== "yes") flash("/admin/curriculum", "নিশ্চিত করার বাক্সে টিক দিন");
+  const { supabase } = await requireRole([...CURRICULUM]);
+  const { data, error } = await supabase.rpc("admin_remap_questions", { _new_version: id });
+  if (error) flash(back, "সরানো যায়নি: " + error.message);
+  const r = data as { questions: number; rules: number };
+  revalidatePath("/admin", "layout");
+  flash(back, `${r.questions}টি প্রশ্ন ও ${r.rules}টি পরীক্ষার নিয়ম এই সংস্করণে সরানো হয়েছে`, "ok");
+}
+
+export async function addOutcome(form: FormData) {
+  const back = `/admin/curriculum/${String(form.get("version_id"))}`;
+  const d = parse(z.object({ topic_id: uuid, text_bn: text(500) }), Object.fromEntries(form), back);
+  await run(back, CURRICULUM, (sb) => sb.from("learning_outcomes").insert(d), "শিখনফল যোগ হয়েছে");
+}
+
+export async function createGroup(form: FormData) {
+  const back = "/admin/curriculum";
+  const d = parse(z.object({ track, name_bn: text(60) }), Object.fromEntries(form), back);
+  await run(back, CURRICULUM, (sb) => sb.from("edu_groups").insert(d), "গ্রুপ যোগ হয়েছে");
+}
+
+export async function linkSubjectGroup(form: FormData) {
+  const back = "/admin/curriculum";
+  const d = parse(z.object({ subject_id: uuid, group_id: uuid }), Object.fromEntries(form), back);
+  const { supabase } = await requireRole([...CURRICULUM]);
+  const [{ data: s }, { data: g }] = await Promise.all([
+    supabase.from("subjects").select("track").eq("id", d.subject_id).maybeSingle(),
+    supabase.from("edu_groups").select("track").eq("id", d.group_id).maybeSingle(),
+  ]);
+  if (!s || s.track !== g?.track) flash(back, "বিষয় ও গ্রুপ একই স্তরের হতে হবে।");
+  await run(back, CURRICULUM, (sb) => sb.from("subject_groups").upsert(d), "বিষয়টি গ্রুপে যুক্ত হয়েছে");
+}

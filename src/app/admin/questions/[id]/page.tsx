@@ -4,6 +4,7 @@ import { requireRole, STAFF_ROLES } from "@/lib/auth/session";
 import { RichText } from "@/components/RichText";
 import { QuestionImage } from "@/components/QuestionImage";
 import { PROVENANCE_LABEL } from "@/lib/student/bank";
+import { AttachmentUpload } from "@/components/admin/Attachments";
 import { QuestionForm } from "@/components/admin/QuestionForm";
 import { Flash, btn, btnGhost } from "@/components/admin/Flash";
 import { loadQuestionChoices } from "@/lib/admin/questionData";
@@ -31,6 +32,8 @@ export default async function QuestionPage({ params, searchParams }: {
   if (error || !data) notFound();
   const q = data.question; const key = data.key;
   const choices = await loadQuestionChoices(supabase);
+  const { data: files } = await supabase.from("question_attachments").select("id,path,name").eq("question_id", id).order("created_at");
+  const signed = files?.length ? (await supabase.storage.from("source-files").createSignedUrls(files.map((f) => f.path), 600)).data : null;
   const { data: similar } = await supabase.rpc("find_similar_questions", { _stem: q.stem_bn, _exclude: id, _threshold: 0.5 });
   const canEdit = roles.some((r) => ["super_admin", "academic_admin", "question_editor"].includes(r));
   const isAuthor = user.id === q.created_by || user.id === q.updated_by;
@@ -61,6 +64,14 @@ export default async function QuestionPage({ params, searchParams }: {
           ))}
         </div>
         {q.provenance === "ai_draft" && <p className="mt-3 text-sm text-danger">এটি এআই-সহায়তায় খসড়া। মানুষ পুনর্মূল্যায়ন করে উৎসের ধরন বদলানো ছাড়া এটি প্রকাশ করা যাবে না।</p>}
+      </section>
+
+      <section className="rounded-xl border border-line bg-surface p-4 text-sm">
+        <h2 className="font-semibold">সূত্র ফাইল <span className="font-normal text-muted">(শুধু স্টাফ দেখতে পারে)</span></h2>
+        {!files?.length ? <p className="text-muted">কোনো ফাইল নেই।</p> : (
+          <ul>{files.map((f) => { const url = signed?.find((x) => x.path === f.path)?.signedUrl; return (
+            <li key={f.id}>{url ? <a href={url} target="_blank" rel="noopener noreferrer" className="underline">{f.name}</a> : f.name}</li>); })}</ul>)}
+        {canEdit && <AttachmentUpload questionId={id} />}
       </section>
 
       {!!similar?.length && (

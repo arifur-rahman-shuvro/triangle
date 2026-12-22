@@ -9,6 +9,7 @@ const NAV: { href: string; label: string; roles: AppRole[] }[] = [
   { href: "/admin/students", label: "শিক্ষার্থী", roles: ["super_admin", "academic_admin", "support"] },
   { href: "/admin/curriculum", label: "কারিকুলাম", roles: ["super_admin", "academic_admin"] },
   { href: "/admin/questions", label: "প্রশ্নব্যাংক", roles: ["super_admin", "academic_admin", "question_editor", "reviewer"] },
+  { href: "/admin/quality", label: "প্রশ্নের মান", roles: ["super_admin", "academic_admin", "reviewer"] },
   { href: "/admin/exams", label: "মক পরীক্ষা", roles: ["super_admin", "academic_admin", "exam_manager"] },
   { href: "/admin/announcements", label: "ঘোষণা", roles: ["super_admin", "academic_admin", "support"] },
   { href: "/admin/reports", label: "রিপোর্ট", roles: ["super_admin", "academic_admin", "question_editor", "reviewer", "support"] },
